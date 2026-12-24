@@ -1,6 +1,6 @@
 {
   "status": "PARTIALLY UPLOADED",
-  "generated_at": "2026-12-24T15:06:09.460086+00:00",
+  "generated_at": "2026-12-24T17:23:11.282597+00:00",
   "branch": "codex/global-chess-corpus",
   "repositories": [
     {
@@ -363,7 +363,7 @@
       "visibility": "PRIVATE",
       "url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives",
       "release_count": 3,
-      "total_remote_assets": 52,
+      "total_remote_assets": 54,
       "verified_catalog_data_assets": 36,
       "verified_catalog_data_bytes": 2328156160,
       "releases": [
@@ -394,8 +394,8 @@
         {
           "tag": "raw-lichess-eval-r2",
           "url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-eval-r2",
-          "assets_total": 1,
-          "uploaded_with_server_sha256": 1,
+          "assets_total": 3,
+          "uploaded_with_server_sha256": 3,
           "starter_assets": 0,
           "manifest_complete": false,
           "verified_catalog_asset_count": 0,
@@ -447,7 +447,30 @@
       }
     ],
     "raw_download_member_checks": 169,
-    "publication_unit_tests_passed": 9
+    "publication_unit_tests_passed": 9,
+    "dec24_download_imports": [
+      {
+        "tag": "puzzles-lichess-r1",
+        "asset": "000619.jsonl.gz",
+        "rows": 3530,
+        "sha256": "PASS",
+        "sqlite": "PASS"
+      },
+      {
+        "tag": "openings-r2",
+        "asset": "r2-entities-openings-00000.jsonl.gz",
+        "rows": 5368,
+        "sha256": "PASS",
+        "sqlite": "PASS"
+      },
+      {
+        "tag": "evaluations-r2",
+        "asset": "evaluations-provenance.jsonl.gz",
+        "rows": 3,
+        "sha256": "PASS",
+        "sqlite": "PASS"
+      }
+    ]
   },
   "raw_originals": {
     "verified_files": 1130,
@@ -525,15 +548,29 @@
       "repository": "geniusa2009-stack/ChessMaster-Raw-Archives",
       "release_tag": "raw-lichess-eval-r2",
       "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-eval-r2",
-      "assets": 1,
+      "assets": 3,
       "status": "partial; no complete manifest",
       "uploaded_assets": [
+        {
+          "name": "lichess-eval.part-00000",
+          "size": 268435456,
+          "sha256": "eae65089ce055a15e76ff2ac1554a2a211be6106f0e4558bb02afdeeb746eff3",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/935243933",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00000"
+        },
         {
           "name": "lichess-eval.part-00001",
           "size": 268435456,
           "sha256": "c3ab67cb34a8c4c92a14fd81b2da9b2799da7ca35fc878c114f504279f171920",
           "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832841291",
           "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00001"
+        },
+        {
+          "name": "lichess-eval.part-00002",
+          "size": 268435456,
+          "sha256": "b26f6ea0afdf94f8d1000d7c6912c15bd0469bdcd1090a2a34e6d140f2bf18e3",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/935378200",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00002"
         }
       ]
     }
@@ -720,6 +757,14 @@
       {
         "source_id": "lichess-eval",
         "total_bytes": 22553228074,
+        "complete": false,
+        "verified_chunks": 3,
+        "verified_remote_bytes": 805306368,
+        "whole_object_sha256": null
+      },
+      {
+        "source_id": "lichess-games",
+        "total_bytes": 30982323881,
         "complete": false,
         "verified_chunks": 0,
         "verified_remote_bytes": 0,

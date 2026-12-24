@@ -1,6 +1,6 @@
 {
   "schema_version": "chessmaster-global-corpus-catalog-v1",
-  "generated_at": "2026-12-24T15:04:58.929275+00:00",
+  "generated_at": "2026-12-24T17:22:59.843661+00:00",
   "application_branch": "codex/global-chess-corpus",
   "repositories": [
     {
@@ -32614,15 +32614,29 @@
       "repository": "geniusa2009-stack/ChessMaster-Raw-Archives",
       "release_tag": "raw-lichess-eval-r2",
       "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-eval-r2",
-      "assets": 1,
+      "assets": 3,
       "status": "partial; no complete manifest",
       "uploaded_assets": [
+        {
+          "name": "lichess-eval.part-00000",
+          "size": 268435456,
+          "sha256": "eae65089ce055a15e76ff2ac1554a2a211be6106f0e4558bb02afdeeb746eff3",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/935243933",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00000"
+        },
         {
           "name": "lichess-eval.part-00001",
           "size": 268435456,
           "sha256": "c3ab67cb34a8c4c92a14fd81b2da9b2799da7ca35fc878c114f504279f171920",
           "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832841291",
           "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00001"
+        },
+        {
+          "name": "lichess-eval.part-00002",
+          "size": 268435456,
+          "sha256": "b26f6ea0afdf94f8d1000d7c6912c15bd0469bdcd1090a2a34e6d140f2bf18e3",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/935378200",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00002"
         }
       ]
     }
