@@ -1,6 +1,6 @@
 {
   "schema_version": "chessmaster-global-corpus-catalog-v1",
-  "generated_at": "2026-12-24T17:22:59.843661+00:00",
+  "generated_at": "2026-12-24T18:21:29.079350+00:00",
   "application_branch": "codex/global-chess-corpus",
   "repositories": [
     {
@@ -32614,7 +32614,7 @@
       "repository": "geniusa2009-stack/ChessMaster-Raw-Archives",
       "release_tag": "raw-lichess-eval-r2",
       "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-eval-r2",
-      "assets": 3,
+      "assets": 4,
       "status": "partial; no complete manifest",
       "uploaded_assets": [
         {
@@ -32637,6 +32637,13 @@
           "sha256": "b26f6ea0afdf94f8d1000d7c6912c15bd0469bdcd1090a2a34e6d140f2bf18e3",
           "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/935378200",
           "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00002"
+        },
+        {
+          "name": "lichess-eval.part-00003",
+          "size": 268435456,
+          "sha256": "d9ed8dc360e54bbc5d88f8017803533eb8a0af31c4c38defb371dfae564f8e4b",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/936014721",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00003"
         }
       ]
     }
