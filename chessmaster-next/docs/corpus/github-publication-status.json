@@ -1,0 +1,730 @@
+{
+  "status": "PARTIALLY UPLOADED",
+  "generated_at": "2026-12-24T15:06:09.460086+00:00",
+  "branch": "codex/global-chess-corpus",
+  "repositories": [
+    {
+      "name": "geniusa2009-stack/ChessMaster-Puzzles",
+      "visibility": "PRIVATE",
+      "url": "https://github.com/geniusa2009-stack/ChessMaster-Puzzles",
+      "release_count": 3,
+      "total_remote_assets": 886,
+      "verified_catalog_data_assets": 881,
+      "verified_catalog_data_bytes": 2848189945,
+      "releases": [
+        {
+          "tag": "puzzles-lichess-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Puzzles/releases/tag/puzzles-lichess-r1",
+          "assets_total": 623,
+          "uploaded_with_server_sha256": 623,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 620,
+          "verified_catalog_bytes": 2070488099,
+          "exported_rows_by_table_or_domain": {
+            "puzzles": 6193530
+          }
+        },
+        {
+          "tag": "puzzles-chesscom-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Puzzles/releases/tag/puzzles-chesscom-r2",
+          "assets_total": 12,
+          "uploaded_with_server_sha256": 12,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 11,
+          "verified_catalog_bytes": 160137783,
+          "exported_rows_by_table_or_domain": {
+            "entities": 265111
+          }
+        },
+        {
+          "tag": "puzzle-indexes-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Puzzles/releases/tag/puzzle-indexes-r1",
+          "assets_total": 251,
+          "uploaded_with_server_sha256": 251,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 250,
+          "verified_catalog_bytes": 617564063,
+          "exported_rows_by_table_or_domain": {
+            "tasks": 6163273,
+            "batches": 620,
+            "aliases": 30257
+          }
+        }
+      ]
+    },
+    {
+      "name": "geniusa2009-stack/ChessMaster-Chess-Library",
+      "visibility": "PRIVATE",
+      "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library",
+      "release_count": 21,
+      "total_remote_assets": 301,
+      "verified_catalog_data_assets": 279,
+      "verified_catalog_data_bytes": 889329609,
+      "releases": [
+        {
+          "tag": "training-positions-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/training-positions-r2",
+          "assets_total": 3,
+          "uploaded_with_server_sha256": 3,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 2,
+          "verified_catalog_bytes": 15142936,
+          "exported_rows_by_table_or_domain": {
+            "entities": 46355
+          }
+        },
+        {
+          "tag": "training-positions-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/training-positions-r1",
+          "assets_total": 9,
+          "uploaded_with_server_sha256": 9,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 8,
+          "verified_catalog_bytes": 36910324,
+          "exported_rows_by_table_or_domain": {
+            "records": 182955
+          }
+        },
+        {
+          "tag": "supporting-indexes-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/supporting-indexes-r2",
+          "assets_total": 214,
+          "uploaded_with_server_sha256": 214,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 213,
+          "verified_catalog_bytes": 502033353,
+          "exported_rows_by_table_or_domain": {
+            "provenance": 463538,
+            "progress": 1205,
+            "rejected": 15090,
+            "issues": 14,
+            "relations": 11699,
+            "normalization_outputs": 463538,
+            "graph_nodes": 535650,
+            "graph_paths": 730501,
+            "graph_edges": 730501,
+            "graph_sources": 2054940,
+            "graph_done": 108541,
+            "normalization_recoveries": 4317
+          }
+        },
+        {
+          "tag": "supporting-indexes-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/supporting-indexes-r1",
+          "assets_total": 14,
+          "uploaded_with_server_sha256": 14,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 13,
+          "verified_catalog_bytes": 45264995,
+          "exported_rows_by_table_or_domain": {
+            "sources": 242514,
+            "files": 173,
+            "quarantine": 460,
+            "file_progress": 174
+          }
+        },
+        {
+          "tag": "statistics-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/statistics-r2",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 494538,
+          "exported_rows_by_table_or_domain": {
+            "entities": 4180
+          }
+        },
+        {
+          "tag": "statistics-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/statistics-r1",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 111581,
+          "exported_rows_by_table_or_domain": {
+            "records": 1027
+          }
+        },
+        {
+          "tag": "similarity-labels-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/similarity-labels-r1",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 14789084,
+          "exported_rows_by_table_or_domain": {
+            "records": 3030
+          }
+        },
+        {
+          "tag": "r2-analysis-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/r2-analysis-r2",
+          "assets_total": 4,
+          "uploaded_with_server_sha256": 4,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 3,
+          "verified_catalog_bytes": 7608770,
+          "exported_rows_by_table_or_domain": {
+            "jobs": 25068,
+            "attempts": 23020
+          }
+        },
+        {
+          "tag": "openings-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/openings-r2",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 2520568,
+          "exported_rows_by_table_or_domain": {
+            "entities": 5368
+          }
+        },
+        {
+          "tag": "openings-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/openings-r1",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 1403378,
+          "exported_rows_by_table_or_domain": {
+            "records": 5368
+          }
+        },
+        {
+          "tag": "games-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/games-r2",
+          "assets_total": 5,
+          "uploaded_with_server_sha256": 5,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 4,
+          "verified_catalog_bytes": 123071411,
+          "exported_rows_by_table_or_domain": {
+            "entities": 87817
+          }
+        },
+        {
+          "tag": "games-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/games-r1",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 6138219,
+          "exported_rows_by_table_or_domain": {
+            "records": 10116
+          }
+        },
+        {
+          "tag": "evaluations-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/evaluations-r2",
+          "assets_total": 7,
+          "uploaded_with_server_sha256": 7,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 5,
+          "verified_catalog_bytes": 46889092,
+          "exported_rows_by_table_or_domain": {
+            "evaluations": 100000,
+            "provenance": 3
+          }
+        },
+        {
+          "tag": "endgame-studies-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/endgame-studies-r2",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 4262885,
+          "exported_rows_by_table_or_domain": {
+            "entities": 15000
+          }
+        },
+        {
+          "tag": "endgame-studies-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/endgame-studies-r1",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 2705706,
+          "exported_rows_by_table_or_domain": {
+            "records": 15000
+          }
+        },
+        {
+          "tag": "cross-source-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/cross-source-r2",
+          "assets_total": 17,
+          "uploaded_with_server_sha256": 17,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 16,
+          "verified_catalog_bytes": 56335220,
+          "exported_rows_by_table_or_domain": {
+            "targets": 311466,
+            "runs": 4,
+            "relations": 21200,
+            "scan_progress": 4
+          }
+        },
+        {
+          "tag": "compositions-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/compositions-r2",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 4878688,
+          "exported_rows_by_table_or_domain": {
+            "entities": 16479
+          }
+        },
+        {
+          "tag": "compositions-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/compositions-r1",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 3167961,
+          "exported_rows_by_table_or_domain": {
+            "records": 16479
+          }
+        },
+        {
+          "tag": "brilliancies-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/brilliancies-r2",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 8627320,
+          "exported_rows_by_table_or_domain": {
+            "entities": 7515
+          }
+        },
+        {
+          "tag": "brilliancies-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/brilliancies-r1",
+          "assets_total": 2,
+          "uploaded_with_server_sha256": 2,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 1,
+          "verified_catalog_bytes": 3871524,
+          "exported_rows_by_table_or_domain": {
+            "records": 3522
+          }
+        },
+        {
+          "tag": "analysis-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Chess-Library/releases/tag/analysis-r2",
+          "assets_total": 4,
+          "uploaded_with_server_sha256": 4,
+          "starter_assets": 0,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 3,
+          "verified_catalog_bytes": 3102056,
+          "exported_rows_by_table_or_domain": {
+            "jobs": 54177
+          }
+        }
+      ]
+    },
+    {
+      "name": "geniusa2009-stack/ChessMaster-Raw-Archives",
+      "visibility": "PRIVATE",
+      "url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives",
+      "release_count": 3,
+      "total_remote_assets": 52,
+      "verified_catalog_data_assets": 36,
+      "verified_catalog_data_bytes": 2328156160,
+      "releases": [
+        {
+          "tag": "raw-sources-r1",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-sources-r1",
+          "assets_total": 43,
+          "uploaded_with_server_sha256": 41,
+          "starter_assets": 2,
+          "manifest_complete": true,
+          "verified_catalog_asset_count": 36,
+          "verified_catalog_bytes": 2328156160,
+          "exported_rows_by_table_or_domain": {
+            "raw-archives": 0
+          }
+        },
+        {
+          "tag": "raw-lichess-games-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-games-r2",
+          "assets_total": 8,
+          "uploaded_with_server_sha256": 8,
+          "starter_assets": 0,
+          "manifest_complete": false,
+          "verified_catalog_asset_count": 0,
+          "verified_catalog_bytes": 0,
+          "exported_rows_by_table_or_domain": {}
+        },
+        {
+          "tag": "raw-lichess-eval-r2",
+          "url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-eval-r2",
+          "assets_total": 1,
+          "uploaded_with_server_sha256": 1,
+          "starter_assets": 0,
+          "manifest_complete": false,
+          "verified_catalog_asset_count": 0,
+          "verified_catalog_bytes": 0,
+          "exported_rows_by_table_or_domain": {}
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "full_collection_prior_download_import_receipt": {
+      "status": "PASS",
+      "shards": 620,
+      "downloaded_sha256": "ALL MATCH",
+      "sqlite_rows": 6193530,
+      "distinct_canonical_ids": 6163273,
+      "duplicates": 30257,
+      "bytes": 2070488099
+    },
+    "fresh_all_local_shards_rechecked": {
+      "shards": 620,
+      "source_rows": 6193530,
+      "duplicates": 30257,
+      "canonical_by_duplicate_flags": 6163273,
+      "canonical_index_tasks": 6163273,
+      "bytes": 2070488099,
+      "all_sha256_match_published_manifest": true,
+      "schema_and_ids": "all records parsed; fields, canonical-ID format and source snapshot checked",
+      "source_counts_match_manifest": true
+    },
+    "fresh_download_imports": [
+      {
+        "dataset": "Lichess selected shard",
+        "rows": 10000,
+        "sha256": "PASS",
+        "import": "PASS"
+      },
+      {
+        "dataset": "R2 openings",
+        "rows": 5368,
+        "sha256": "PASS",
+        "import": "PASS"
+      },
+      {
+        "dataset": "DuckDB provenance",
+        "rows": 3,
+        "sha256": "PASS",
+        "import": "PASS"
+      }
+    ],
+    "raw_download_member_checks": 169,
+    "publication_unit_tests_passed": 9
+  },
+  "raw_originals": {
+    "verified_files": 1130,
+    "expected_files": 1130,
+    "complete": true,
+    "missing_from_verified_release": []
+  },
+  "pending_releases": [
+    {
+      "repository": "geniusa2009-stack/ChessMaster-Raw-Archives",
+      "release_tag": "raw-lichess-games-r2",
+      "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-games-r2",
+      "assets": 8,
+      "status": "partial; no complete manifest",
+      "uploaded_assets": [
+        {
+          "name": "lichess-games.part-00000",
+          "size": 268435456,
+          "sha256": "9192144a115434a5304418f68756191c7662867cb4c9c059fc088f1ecd9d10c9",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832844963",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00000"
+        },
+        {
+          "name": "lichess-games.part-00001",
+          "size": 268435456,
+          "sha256": "6d1b1a8d4a07ec53a1d8a51f798206361d688d0a6c073cb1e4085bd9c9533601",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832829437",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00001"
+        },
+        {
+          "name": "lichess-games.part-00002",
+          "size": 268435456,
+          "sha256": "57fa080ed7a30ad11870f6aa1e8edf8610b452951d188e8e13daee6596b8f55b",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832842687",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00002"
+        },
+        {
+          "name": "lichess-games.part-00003",
+          "size": 268435456,
+          "sha256": "a3e51a9c49f2a0f497009ab849fc6930639a0fbecacfc815dc4f184284980b2d",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832844444",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00003"
+        },
+        {
+          "name": "lichess-games.part-00004",
+          "size": 268435456,
+          "sha256": "011ba7348f8f17dfc6d3346474cd6c7a7e80b77441bfdbbd47c4b1c915ba365f",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832909892",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00004"
+        },
+        {
+          "name": "lichess-games.part-00005",
+          "size": 268435456,
+          "sha256": "5a6f2241d7d4d422b304ddeeab691e8200faaf645e39b852dded703978654a7f",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832915707",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00005"
+        },
+        {
+          "name": "lichess-games.part-00006",
+          "size": 268435456,
+          "sha256": "b5965bd84001c9726cc961165af35315c9e2b5d8ed0220e930b4fc9e94158283",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832910597",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00006"
+        },
+        {
+          "name": "lichess-games.part-00007",
+          "size": 268435456,
+          "sha256": "c05f2ab5a461711a3285529e1da03b0e077eb30e3b3a4c48f1a51cdc997e0296",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832913501",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00007"
+        }
+      ]
+    },
+    {
+      "repository": "geniusa2009-stack/ChessMaster-Raw-Archives",
+      "release_tag": "raw-lichess-eval-r2",
+      "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-eval-r2",
+      "assets": 1,
+      "status": "partial; no complete manifest",
+      "uploaded_assets": [
+        {
+          "name": "lichess-eval.part-00001",
+          "size": 268435456,
+          "sha256": "c3ab67cb34a8c4c92a14fd81b2da9b2799da7ca35fc878c114f504279f171920",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832841291",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-eval-r2/lichess-eval.part-00001"
+        }
+      ]
+    }
+  ],
+  "local_state": {
+    "restoration": {
+      "restored": [
+        {
+          "path": "raw/chesscom-puzzles/v1-puzzles-json.zip",
+          "size": 225653376,
+          "sha256": "4acfba83f6201d4a135b18c27ed9ec2db48de0c47481982b6d51b2f5a216b0c5",
+          "verified": true
+        },
+        {
+          "path": "raw/chesscom-puzzles/v2-puzzles-csv.zip",
+          "size": 220320298,
+          "sha256": "efb2962510a31625d30e7068deb6f8b843c5652900f17e710ec57cd71e1086de",
+          "verified": true
+        },
+        {
+          "path": "raw/chesscom-puzzles/v2-puzzles-json.zip",
+          "size": 244413909,
+          "sha256": "e1723a55970e9dbf36b3a2981183b571b979efe5ee7a83a500f7526813d7f406",
+          "verified": true
+        },
+        {
+          "path": "raw/lichess-puzzles/lichess_db_puzzle.csv.zst",
+          "size": 309751173,
+          "sha256": "7b0d235fa40cfd7fdb7df1fec56a96b3b6ee1496b32ed2eb05be90d0ebf94253",
+          "verified": true
+        }
+      ],
+      "failures": []
+    },
+    "missing_derived_database": "consolidated/r2.sqlite; historical per-table exports are present on GitHub. No empty database was substituted.",
+    "local_binary_databases": "Original database binaries stay local; normalized per-table exports are the published datasets.",
+    "originals_preserved": "Existing original files were not deleted or modified by this continuation."
+  },
+  "rights": {
+    "lichess": "CC0 per https://database.lichess.org/; historical rights flags in immutable shards preserved",
+    "other_sources": "RIGHTS_REVIEW_PENDING; all data repositories remain PRIVATE",
+    "application_visibility": "PUBLIC, unchanged"
+  },
+  "limitations": [
+    "Archive chunks are not complete archives until contiguous full coverage and whole-object integrity checks succeed.",
+    "HTTP 429 was observed; a sequential 8 MiB throughput probe measured 297786 bytes/second.",
+    "R1/R2 namespaces overlap; row counts are not globally unique educational records.",
+    "Candidate similarities remain candidates; finite engine checks and scoped solver proofs retain their original scope."
+  ],
+  "database_coverage": [
+    {
+      "database": "consolidated/cross-source.sqlite",
+      "table": "targets",
+      "local_rows": 311466,
+      "published_rows": 311466,
+      "match": true
+    },
+    {
+      "database": "consolidated/cross-source.sqlite",
+      "table": "runs",
+      "local_rows": 4,
+      "published_rows": 4,
+      "match": true
+    },
+    {
+      "database": "consolidated/cross-source.sqlite",
+      "table": "relations",
+      "local_rows": 21200,
+      "published_rows": 21200,
+      "match": true
+    },
+    {
+      "database": "consolidated/cross-source.sqlite",
+      "table": "scan_progress",
+      "local_rows": 4,
+      "published_rows": 4,
+      "match": true
+    },
+    {
+      "database": "consolidated/domains.sqlite",
+      "table": "records",
+      "local_rows": 237497,
+      "published_rows": 237497,
+      "match": true
+    },
+    {
+      "database": "consolidated/domains.sqlite",
+      "table": "sources",
+      "local_rows": 242514,
+      "published_rows": 242514,
+      "match": true
+    },
+    {
+      "database": "consolidated/domains.sqlite",
+      "table": "files",
+      "local_rows": 173,
+      "published_rows": 173,
+      "match": true
+    },
+    {
+      "database": "consolidated/domains.sqlite",
+      "table": "quarantine",
+      "local_rows": 460,
+      "published_rows": 460,
+      "match": true
+    },
+    {
+      "database": "consolidated/domains.sqlite",
+      "table": "file_progress",
+      "local_rows": 174,
+      "published_rows": 174,
+      "match": true
+    },
+    {
+      "database": "consolidated/index.sqlite",
+      "table": "tasks",
+      "local_rows": 6163273,
+      "published_rows": 6163273,
+      "match": true
+    },
+    {
+      "database": "consolidated/index.sqlite",
+      "table": "batches",
+      "local_rows": 620,
+      "published_rows": 620,
+      "match": true
+    },
+    {
+      "database": "consolidated/index.sqlite",
+      "table": "aliases",
+      "local_rows": 30257,
+      "published_rows": 30257,
+      "match": true
+    },
+    {
+      "database": "consolidated/r2.sqlite",
+      "local_missing": true,
+      "published_table_rows": {
+        "entities": 447825,
+        "provenance": 463538,
+        "progress": 1205,
+        "rejected": 15090,
+        "issues": 14,
+        "relations": 11699,
+        "normalization_outputs": 463538,
+        "graph_nodes": 535650,
+        "graph_paths": 730501,
+        "graph_edges": 730501,
+        "graph_sources": 2054940,
+        "graph_done": 108541,
+        "normalization_recoveries": 4317
+      }
+    },
+    {
+      "database": "solver-results/analysis.sqlite",
+      "table": "jobs",
+      "local_rows": 54177,
+      "published_rows": 54177,
+      "match": true
+    },
+    {
+      "database": "solver-results/r2-analysis.sqlite",
+      "table": "jobs",
+      "local_rows": 25068,
+      "published_rows": 25068,
+      "match": true
+    },
+    {
+      "database": "solver-results/r2-analysis.sqlite",
+      "table": "attempts",
+      "local_rows": 23020,
+      "published_rows": 23020,
+      "match": true
+    }
+  ],
+  "lichess_archive_transfer": {
+    "evaluation_bytes": 22553228074,
+    "october_games_bytes": 30982323881,
+    "total_bytes": 53535551955,
+    "range_support": "Actual HTTP 206 Content-Range probes passed",
+    "whole_object_integrity_verified": false,
+    "source_transfer": "Sequential, pinned validator, durable checksummed partial prefixes; temporary chunks deleted only after verified remote upload receipt",
+    "transfers": [
+      {
+        "source_id": "lichess-eval",
+        "total_bytes": 22553228074,
+        "complete": false,
+        "verified_chunks": 0,
+        "verified_remote_bytes": 0,
+        "whole_object_sha256": null
+      }
+    ]
+  }
+}
