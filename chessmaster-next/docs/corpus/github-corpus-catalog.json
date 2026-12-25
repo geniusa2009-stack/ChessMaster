@@ -1,6 +1,6 @@
 {
   "schema_version": "chessmaster-global-corpus-catalog-v1",
-  "generated_at": "2026-12-25T09:11:15.181486+00:00",
+  "generated_at": "2026-12-25T18:49:22.477192+00:00",
   "application_branch": "codex/global-chess-corpus",
   "repositories": [
     {
@@ -35207,7 +35207,7 @@
       "repository": "geniusa2009-stack/ChessMaster-Raw-Archives",
       "release_tag": "raw-lichess-games-r2",
       "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-games-r2",
-      "assets": 8,
+      "assets": 55,
       "status": "partial; no complete manifest",
       "uploaded_assets": [
         {
@@ -35265,6 +35265,335 @@
           "sha256": "c05f2ab5a461711a3285529e1da03b0e077eb30e3b3a4c48f1a51cdc997e0296",
           "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/832913501",
           "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00007"
+        },
+        {
+          "name": "lichess-games.part-00008",
+          "size": 268435456,
+          "sha256": "96e68165f9adea90baffebad70272edff00ba4b0498b9863fd83f97e48630373",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/939910234",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00008"
+        },
+        {
+          "name": "lichess-games.part-00009",
+          "size": 268435456,
+          "sha256": "0956541b14a10e1d0797c47eba5373267aeaa6f884dcfd3883d102c9f7ba23d8",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/939949358",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00009"
+        },
+        {
+          "name": "lichess-games.part-00010",
+          "size": 268435456,
+          "sha256": "c6021c888b79dc036c6acd491af1e8d5cc2e3646cd18fc5115b566b3077d5c59",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/939989135",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00010"
+        },
+        {
+          "name": "lichess-games.part-00011",
+          "size": 268435456,
+          "sha256": "8327d3618d335e63f4c3a2bf4dc2bbc242ba0cebbd12e89eab5b584229ebd445",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940020560",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00011"
+        },
+        {
+          "name": "lichess-games.part-00012",
+          "size": 268435456,
+          "sha256": "b4812899563af3cc2ab53c0261237202a44e2db727154b1f6e1c5360ac5fc3eb",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940062115",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00012"
+        },
+        {
+          "name": "lichess-games.part-00013",
+          "size": 268435456,
+          "sha256": "f05eb2ee3b8bade67cc1da98712fd3d9c9a347b254baf81316d53a6e7ac5525d",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940105071",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00013"
+        },
+        {
+          "name": "lichess-games.part-00014",
+          "size": 268435456,
+          "sha256": "dfd61082e8ffc8c2837de373dc03f86c65067e603b512839144a8701c58c1614",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940153947",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00014"
+        },
+        {
+          "name": "lichess-games.part-00015",
+          "size": 268435456,
+          "sha256": "2c1b66c196b597471131951a431d8a581e6e3dbb4a5688adfbf82260fdd137e3",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940204125",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00015"
+        },
+        {
+          "name": "lichess-games.part-00016",
+          "size": 268435456,
+          "sha256": "e6e5fb284d6a1e7657f94e2e7073c635780f28edf6353c202bd07679b7baa5df",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940248130",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00016"
+        },
+        {
+          "name": "lichess-games.part-00017",
+          "size": 268435456,
+          "sha256": "a98f22e6893d1d8fdfa24abe32fe08db114c7a6f5188fb0f8e9e3b2c48408507",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940290221",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00017"
+        },
+        {
+          "name": "lichess-games.part-00018",
+          "size": 268435456,
+          "sha256": "76e82ec382a01ca7069426d4ebdcd46e70dd9016f39d0cdb15d7d24ea7175843",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940340937",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00018"
+        },
+        {
+          "name": "lichess-games.part-00019",
+          "size": 268435456,
+          "sha256": "a38c3f1d41ae353a36f954b2d3bde7a43d7113791605f5d674044afc3106b7ba",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940391568",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00019"
+        },
+        {
+          "name": "lichess-games.part-00020",
+          "size": 268435456,
+          "sha256": "3e7cfa7b66f86cf678c6c02bd32b3b037f144837fa59924cfa8125f292b1945a",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940434791",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00020"
+        },
+        {
+          "name": "lichess-games.part-00021",
+          "size": 268435456,
+          "sha256": "640305e2e4c4ed0d9c9251a4cf76e4cd60a0e01be40d9648cbc65d81676bf42b",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940471525",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00021"
+        },
+        {
+          "name": "lichess-games.part-00022",
+          "size": 268435456,
+          "sha256": "58f6039dfdfea969e84d4f79f5b4e0f85a73e499aa9383fcdd346a867a2e3e2b",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940517855",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00022"
+        },
+        {
+          "name": "lichess-games.part-00023",
+          "size": 268435456,
+          "sha256": "5e8a4c8973574596f7d23f989aa7c2d601ad06964d42009f4ebd2cc137c95285",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940565113",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00023"
+        },
+        {
+          "name": "lichess-games.part-00024",
+          "size": 268435456,
+          "sha256": "b44564194a6d19ab301390a31c8030a831e6be08d0c1d768332a8807ea81b5a7",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940610879",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00024"
+        },
+        {
+          "name": "lichess-games.part-00025",
+          "size": 268435456,
+          "sha256": "ede1e26e3dc6cce086ed039b51f090b6939916fdbbf83b533f4c72151454095c",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940665184",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00025"
+        },
+        {
+          "name": "lichess-games.part-00026",
+          "size": 268435456,
+          "sha256": "f7d7c14f7e6da12b1481bd5288e734d35bfa3eb2c7ba859e2a76896a56209ae8",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940707040",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00026"
+        },
+        {
+          "name": "lichess-games.part-00027",
+          "size": 268435456,
+          "sha256": "5833e911aa792f97eb6a61986e639b93de4f8bdee87e9f6dcf05cc04b7a140d0",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940775272",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00027"
+        },
+        {
+          "name": "lichess-games.part-00028",
+          "size": 268435456,
+          "sha256": "56be412ed353b4554728b1dbdba52faed65f1ee77abb823bf49396c2c2c943d8",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940830630",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00028"
+        },
+        {
+          "name": "lichess-games.part-00029",
+          "size": 268435456,
+          "sha256": "7676dc3f78e57da1c8de44331ccce5cbfd32a37a2b66d01fc9cb7b2a251dd592",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940878853",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00029"
+        },
+        {
+          "name": "lichess-games.part-00030",
+          "size": 268435456,
+          "sha256": "d95d2f8062d6caf29055fb7c9027f18bbcd2a77e52b75236ed873f9207329491",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/940937849",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00030"
+        },
+        {
+          "name": "lichess-games.part-00031",
+          "size": 268435456,
+          "sha256": "e9963b582ce43a7eb62e200049c00debb825626b43aa6287c5f91c59912075e0",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941006777",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00031"
+        },
+        {
+          "name": "lichess-games.part-00032",
+          "size": 268435456,
+          "sha256": "b79f85a03e6268236b2f7cbb6f42e9c17d2709df959bef7fc9e20802828737b0",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941059661",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00032"
+        },
+        {
+          "name": "lichess-games.part-00033",
+          "size": 268435456,
+          "sha256": "8762ee661682ab3735aa7685e9c8e278316b06ed81af0b9e6ea0889a55aa692e",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941109910",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00033"
+        },
+        {
+          "name": "lichess-games.part-00034",
+          "size": 268435456,
+          "sha256": "b3ba546aea4ce7675d20c4b6fd5da6ebc7f5b5e299fb69318c37bc1fcfd6cf6e",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941147852",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00034"
+        },
+        {
+          "name": "lichess-games.part-00035",
+          "size": 268435456,
+          "sha256": "ed516e8825fa220461a1a4a98496faa44302b9d6da7d790ed5f513b91a859ca2",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941184309",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00035"
+        },
+        {
+          "name": "lichess-games.part-00036",
+          "size": 268435456,
+          "sha256": "2ad2adb3e209ff2ddfd3aa391549807694cabbb23e6f1cc8e8dd3859c34d7d2c",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941231290",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00036"
+        },
+        {
+          "name": "lichess-games.part-00037",
+          "size": 268435456,
+          "sha256": "39f5a2c5051827ad5f262a9238ccfc2e8af28c912b2b47d0c211c0bdfb2154a1",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941271457",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00037"
+        },
+        {
+          "name": "lichess-games.part-00038",
+          "size": 268435456,
+          "sha256": "42515673e319bf6c79c760602c1e1c7d698f00cf2b7b09ea178cf0f7d48664dd",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941323335",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00038"
+        },
+        {
+          "name": "lichess-games.part-00039",
+          "size": 268435456,
+          "sha256": "3e57e626484d27b20a7a36d9d2967f40a245f9e3e8f43cd8f73459ee5714e649",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941374555",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00039"
+        },
+        {
+          "name": "lichess-games.part-00040",
+          "size": 268435456,
+          "sha256": "8df489f49baa37b2b504b03973d0aee1c3ed57d8f882f1ecd791e87e5bb7e71a",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941426803",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00040"
+        },
+        {
+          "name": "lichess-games.part-00041",
+          "size": 268435456,
+          "sha256": "c6ad422e20b9f1ee3a049f2857bdf939a37e9161e8ef7e7ae2f3281ec10a658e",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941471303",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00041"
+        },
+        {
+          "name": "lichess-games.part-00042",
+          "size": 268435456,
+          "sha256": "5fcb378d79b4d54e7db093054793133d67d6bf64adeb1b29d18498a32c1714d2",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941511915",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00042"
+        },
+        {
+          "name": "lichess-games.part-00043",
+          "size": 268435456,
+          "sha256": "eabe02026101426e0172eb6c023e3372aa7d7559b5374e25fd0f87cbe4316f25",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941571706",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00043"
+        },
+        {
+          "name": "lichess-games.part-00044",
+          "size": 268435456,
+          "sha256": "dde09d548afac46ab334d24dc87e55863878409de741482ba9c501c5a99a41d5",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941625026",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00044"
+        },
+        {
+          "name": "lichess-games.part-00045",
+          "size": 268435456,
+          "sha256": "347a3efc20338799a918c8a81937ebf8cfb157ef004eca89875c603ce134d120",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941677425",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00045"
+        },
+        {
+          "name": "lichess-games.part-00046",
+          "size": 268435456,
+          "sha256": "b5280a005a8b6b19a2ab140015c26584cff408480d5a6eeec8151e3846d7ae3b",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941724564",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00046"
+        },
+        {
+          "name": "lichess-games.part-00047",
+          "size": 268435456,
+          "sha256": "adbe777cd6e2d6c7b9422c0978b23cd58262c24c4f821fd1f3c933d747e796ae",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941776171",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00047"
+        },
+        {
+          "name": "lichess-games.part-00048",
+          "size": 268435456,
+          "sha256": "d1509cddb3faf2a016379b17bba6ad8ec289ab440f911e2426303f8cd79ee986",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941828386",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00048"
+        },
+        {
+          "name": "lichess-games.part-00049",
+          "size": 268435456,
+          "sha256": "4dc039a07e3d3952daef30941a40632346a5cdc088b75c6479d90eacb3209f02",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941883403",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00049"
+        },
+        {
+          "name": "lichess-games.part-00050",
+          "size": 268435456,
+          "sha256": "aa4d0e543b193ff5dccfa21feecc7125a84ef7651be1aba2840cd1a07425fe4f",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941937474",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00050"
+        },
+        {
+          "name": "lichess-games.part-00051",
+          "size": 268435456,
+          "sha256": "c15e9ed883597bcc28099c04110e5e35114d88bc16ea141b8d24cf457c56c59e",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/941995017",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00051"
+        },
+        {
+          "name": "lichess-games.part-00052",
+          "size": 268435456,
+          "sha256": "31ef177d9d4e7829775a339b91bf4efd052d21db801d86f20611958b7c9585ee",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/942041418",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00052"
+        },
+        {
+          "name": "lichess-games.part-00053",
+          "size": 268435456,
+          "sha256": "1c9354104d9994c9c4ceca2921dcf703d1120fd9ee89f14a609e78272e64eafd",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/942096141",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00053"
+        },
+        {
+          "name": "lichess-games.part-00054",
+          "size": 268435456,
+          "sha256": "b52ff984c18426f6299f74f6aa1fe91beeec86b3bd354577c42e3f335fae6c22",
+          "api_url": "https://api.github.com/repos/geniusa2009-stack/ChessMaster-Raw-Archives/releases/assets/942159927",
+          "download_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/download/raw-lichess-games-r2/lichess-games.part-00054"
         }
       ]
     }
