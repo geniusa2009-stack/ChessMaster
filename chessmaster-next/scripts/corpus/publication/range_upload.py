@@ -1,10 +1,10 @@
 from github_release import *
 from range_bytes import atomic_json,fetch_range
+from verify_archive import stream_sha256
 import shutil,re,fcntl
-from concurrent.futures import ThreadPoolExecutor
 import argparse
 p=argparse.ArgumentParser(description='Resumable bounded-disk HTTP Range to GitHub Releases transfer')
-p.add_argument('--source-id',required=True);p.add_argument('--url',required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--release-tag',help='Explicit tag for a new upstream snapshot; existing snapshots are never overwritten');args=p.parse_args()
+p.add_argument('--source-id',required=True);p.add_argument('--url',required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--checksums-url',help='Upstream sha256sums file to compare the whole object against');p.add_argument('--release-tag',help='Explicit tag for a new upstream snapshot; existing snapshots are never overwritten');args=p.parse_args()
 work=args.work;work.mkdir(parents=True,exist_ok=True)
 lock=(work/'.range-upload.lock').open('a')
 fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -34,7 +34,7 @@ for source,url in sources:
  if statefile.exists():assert json.loads(statefile.read_text()).get('release_url',rel['html_url'])==rel['html_url'],'Release identity changed'
  # Persist the pinned source before downloading, including on the first run.
  save_state(statefile,m)
- overall=hashlib.sha256();offset=0
+ offset=0
  def transfer(i):
   start=i*m['chunk_size'];end=min(total,start+m['chunk_size'])-1;name=f'{source}.part-{i:05d}';p=work/(name+'.tmp')
   if shutil.disk_usage(work).free-(end-start+1)<reserve:raise RuntimeError('Disk reserve reached')
@@ -48,21 +48,38 @@ for source,url in sources:
     if 'Source rate limited' in str(error):raise
     if attempt==4:raise
     time.sleep(5*(attempt+1))
-  a=upload(rel,p,name,existing);a.update(order=i,start=start,end=end)
+  remote_name,retry=name,0
+  # An interrupted upload can leave an unusable "starter" asset. Keep it and use a new name.
+  while remote_name in existing and existing[remote_name].get('state','uploaded')!='uploaded':
+   retry+=1;remote_name=f'{name}.retry-{retry}'
+  a=upload(rel,p,remote_name,existing);a.update(order=i,start=start,end=end)
   return i,a,p,got
- # A single transfer avoids multiplying requests against the source's limits.
- with ThreadPoolExecutor(max_workers=1) as pool:
-  for batch in range(0,count):
-   for i,a,p,got in pool.map(transfer,range(batch,min(batch+1,count))):
-    with p.open('rb') as f:
-     while b:=f.read(4*1024**2):overall.update(b)
-    if i<len(m['chunks']):assert m['chunks'][i]['sha256']==a['sha256']
-    else:m['chunks'].append(a)
-    save_state(statefile,m);p.unlink();p.with_suffix('.prefix.json').unlink(missing_ok=True);offset+=got
-    print(source,'verified chunk',i+1,'/',count,'bytes',offset,flush=True)
+ # Parts with a durable receipt are not downloaded again. Their GitHub digests must still match.
+ for i,a in enumerate(m['chunks']):
+  r=existing.get(a['name'])
+  assert a['order']==i and a['start']==offset and r and r.get('state','uploaded')=='uploaded' and r['size']==a['size'] and r['digest']=='sha256:'+a['sha256'],'Receipt does not match remote asset: '+a['name']
+  offset+=a['size']
+ print(source,'resuming after',len(m['chunks']),'/',count,'verified chunks, bytes',offset,flush=True)
+ # One part at a time: a single bounded buffer, released only after a verified receipt.
+ for i in range(len(m['chunks']),count):
+  i,a,p,got=transfer(i)
+  m['chunks'].append(a);save_state(statefile,m);p.unlink();p.with_suffix('.prefix.json').unlink(missing_ok=True);offset+=got
+  print(source,'verified chunk',i+1,'/',count,'bytes',offset,flush=True)
  assert offset==total and len(m['chunks'])==count
  remote=assets(rel)
  for a in m['chunks']:assert remote[a['name']]['digest']=='sha256:'+a['sha256'] and remote[a['name']]['size']==a['size']
- m.update(complete=True,sha256=overall.hexdigest(),integrity='Full ordered source byte stream SHA-256; every remote chunk matches source bytes by GitHub SHA-256 digest. Equivalent full-object integrity by contiguous ranges, pinned validator, exact total length, and per-chunk remote checksums.')
- save_state(statefile,m);upload(rel,statefile,existing=remote)
- print('COMPLETE ARCHIVE',source,total,m['sha256'],flush=True)
+ if not m['complete']:
+  expected=None
+  if args.checksums_url:
+   listing=requests.get(args.checksums_url,timeout=60);listing.raise_for_status()
+   wanted=url.rsplit('/',1)[1]
+   expected=[line.split()[0] for line in listing.text.splitlines() if line.split()[1:]==[wanted]]
+   assert len(expected)==1 and len(expected[0])==64,'Upstream checksum not found';expected=expected[0]
+  whole=stream_sha256(m)
+  if expected:assert whole==expected,'Whole-object SHA-256 differs from upstream checksum'
+  m.update(complete=True,sha256=whole,upstream_sha256=expected,integrity='Every remote chunk matched its source bytes by GitHub SHA-256 digest; the whole object was re-streamed from the Release assets in order'+(' and equals the upstream published SHA-256.' if expected else '.'))
+  save_state(statefile,m)
+ receipt=upload(rel,statefile,existing=remote)
+ fetched=subprocess.check_output(['gh','api',receipt['api_url'],'-H','Accept: application/octet-stream'])
+ assert hashlib.sha256(fetched).hexdigest()==receipt['sha256'] and json.loads(fetched)==m,'Published manifest differs'
+ print('COMPLETE ARCHIVE',source,total,m['sha256'],'manifest',receipt['sha256'],flush=True)
