@@ -34,7 +34,7 @@ test("board is a labelled grid, LTR-fixed, with per-square accessible names", ()
 
 // ---- live regions on dynamic game status (not the per-second clocks) ----
 test("game status surfaces are polite live regions", () => {
-  for (const f of ["play/PlayClient.tsx", "puzzles/PuzzlesClient.tsx", "openings/OpeningsClient.tsx", "play/online/OnlineClient.tsx"]) {
+  for (const f of ["play/PlayClient.tsx", "puzzles/ClassicPuzzles.tsx", "../features/corpus/client/Trainer.tsx", "openings/OpeningsClient.tsx", "play/online/OnlineClient.tsx"]) {
     const s = read("app", ...f.split("/"));
     assert.ok(s.includes('aria-live="polite"'), `no live region in ${f}`);
   }

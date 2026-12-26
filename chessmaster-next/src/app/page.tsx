@@ -16,6 +16,8 @@ export default async function Home() {
             <p>{t("home.signedInAs", { name: profile.username })}</p>
             <div style={{ display: "flex", gap: 12, marginTop: 12, flexWrap: "wrap" }}>
               <Link className="cm-btn" href="/play">{t("nav.play")}</Link>
+              <Link className="cm-btn" href="/puzzles">{t("nav.puzzles")}</Link>
+              <Link className="cm-btn" href="/training">{t("nav.training")}</Link>
               <Link className="cm-btn" href="/leaderboard">{t("nav.leaderboard")}</Link>
               <Link className="cm-btn" href="/certificates">{t("nav.certificates")}</Link>
             </div>

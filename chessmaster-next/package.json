@@ -12,28 +12,34 @@
     "audit:foundations": "node --experimental-strip-types --import ./tests/register-alias.mjs scripts/audit-foundations.ts && node --experimental-strip-types --import ./tests/register-alias.mjs scripts/audit-foundation-assessment.ts",
     "audit:assessment": "node --experimental-strip-types --import ./tests/register-alias.mjs scripts/audit-foundation-assessment.ts",
     "test:pg": "bash scripts/run-pg-concurrency.sh",
-    "setup:engine": "node scripts/setup-engine.mjs"
+    "setup:engine": "node scripts/setup-engine.mjs",
+    "test:corpus": "node --experimental-strip-types --no-warnings --test tests/integration/corpus.mjs",
+    "corpus:ingest": "node --experimental-strip-types --no-warnings scripts/corpus/serving/ingest.ts",
+    "prebuild": "node scripts/setup-engine.mjs",
+    "predev": "node scripts/setup-engine.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.45.4",
     "chess.js": "^1.0.0",
     "next": "16.3.6",
+    "qrcode": "1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "zod": "^3.23.8",
     "stockfish": "16.0.0",
-    "qrcode": "1.5.4"
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "1.5.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
+    "pg": "^8.23.1",
     "tailwindcss": "^4",
-    "typescript": "^5",
-    "@types/qrcode": "1.5.5"
+    "typescript": "^5"
   }
 }

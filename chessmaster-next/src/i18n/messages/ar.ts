@@ -1,6 +1,8 @@
+import { corpusAr } from "./corpus.ts";
 import type { Messages } from "@/i18n/messages/en";
 // Arabic (RTL). Partial — any missing key falls back to English.
 export const ar: Partial<Messages> = {
+  ...corpusAr,
   "nav.home": "الرئيسية", "nav.play": "اللعب", "nav.puzzles": "الألغاز", "nav.openings": "الافتتاحيات",
   "nav.leaderboard": "المتصدرون", "nav.progress": "التقدّم", "nav.certificates": "الشهادات",
   "nav.login": "تسجيل الدخول", "nav.register": "إنشاء حساب", "nav.logout": "تسجيل الخروج",

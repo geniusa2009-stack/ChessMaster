@@ -13,6 +13,8 @@ export async function recordTrainingOutcome(
   difficulty: "easy" | "medium" | "hard" | "expert",
   outcome: "success" | "fail",
   domain?: string,
+  // Corpus training only schedules reviews for puzzles that were missed at least once.
+  opts: { onlyMissed?: boolean } = {},
 ): Promise<void> {
   try {
     await admin.from("training_events").insert({
@@ -22,6 +24,7 @@ export async function recordTrainingOutcome(
     const { data: prev } = await admin
       .from("review_state").select("interval_days, reps, ease, due_at")
       .eq("user_id", userId).eq("item_kind", "puzzle").eq("item_id", puzzleId).maybeSingle();
+    if (opts.onlyMissed && !prev && outcome === "success") return;
     const prevState = prev
       ? { intervalDays: prev.interval_days, reps: prev.reps, ease: prev.ease, dueAt: Date.parse(prev.due_at) }
       : initialReview(now);

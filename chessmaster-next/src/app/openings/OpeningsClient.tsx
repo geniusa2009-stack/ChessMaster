@@ -1,6 +1,7 @@
 "use client";
 import { useT } from "@/i18n/I18nProvider";
 import { Board } from "@/features/chess/components/Board";
+import { OpeningPuzzles } from "@/features/corpus/client/OpeningPuzzles";
 import { useOpening } from "@/features/openings/hooks/useOpening";
 
 const TIER_ICON: Record<string, string> = { beginner: "\u{1F331}", intermediate: "⚔️", advanced: "\u{1F451}" };
@@ -23,6 +24,7 @@ export function OpeningsClient() {
         <p role="status" aria-live="polite" style={{ marginTop: 10, color: "var(--muted)", minHeight: 22 }}>
           {o && <>Progress: {state.ply} / {total} · </>}{state.explanation}
         </p>
+        <OpeningPuzzles />
       </section>
 
       <aside className="cm-panel" style={{ padding: 16, display: "grid", gap: 12, alignContent: "start" }}>

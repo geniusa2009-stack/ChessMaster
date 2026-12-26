@@ -1,22 +1,7 @@
 import type { NextConfig } from "next";
 
-// CSP built from the resources the app actually uses (self + Supabase).
-// Stockfish runs as a Web Worker + wasm from /public.
-const csp = [
-  "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'" + (process.env.NODE_ENV !== "production" ? " 'unsafe-eval'" : ""),
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "worker-src 'self' blob:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join("; ");
-
+// The Content-Security-Policy needs a fresh nonce per request, so it is set in src/middleware.ts.
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },

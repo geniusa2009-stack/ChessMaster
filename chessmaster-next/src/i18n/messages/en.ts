@@ -1,6 +1,9 @@
+import { corpusEn } from "./corpus.ts";
+
 // English = source of truth. Keys are grouped by domain. Other locales are Partial<Messages>
 // and fall back here. Values are plain text; interpolation uses {var} placeholders.
 export const en = {
+  ...corpusEn,
   "nav.home": "Home",
   "nav.play": "Play",
   "nav.puzzles": "Puzzles",

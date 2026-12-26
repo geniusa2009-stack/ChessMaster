@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useT } from "@/i18n/I18nProvider";
+import { EvaluationExercise, Plan } from "@/features/corpus/client/Plan";
 
 interface Skill { domain: string; score: number; confidence: number; attempts: number; sufficient: boolean; trend: string }
 interface Dna { domain: string; band: string; score: number | null; note: string }
@@ -39,6 +40,9 @@ export function TrainingClient() {
   return (
     <main style={{ maxWidth: 820, margin: "0 auto", padding: 20, display: "grid", gap: 20 }}>
       <h1 style={{ margin: 0, color: "var(--green-glow)" }}>{t("training.title")}</h1>
+
+      <Plan />
+      <EvaluationExercise />
 
       <section className="cm-panel" style={{ padding: 20, display: "grid", gap: 10 }}>
         <div style={{ fontSize: 13, color: "var(--muted)" }}>{t("training.focus")}</div>

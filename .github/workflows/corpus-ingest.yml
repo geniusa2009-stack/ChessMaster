@@ -1,0 +1,58 @@
+# Loads verified corpus releases from the private archive repositories into the application database.
+# Interrupted runs continue from the last committed file; finished files are never read again.
+name: Corpus import
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: What to import
+        type: choice
+        options: [puzzles, evaluations, openings, games]
+        default: puzzles
+      limit:
+        description: Most archive files to import in this run (empty = all that are missing)
+        type: string
+        default: ""
+      max_db_mb:
+        description: Stop before the database grows beyond this size (MB)
+        type: string
+        default: "450"
+  schedule:
+    - cron: "17 4 * * 1" # weekly: picks up a newly completed puzzle release, otherwise ends in seconds
+concurrency:
+  group: corpus-ingest
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: chessmaster-next
+    env:
+      DATABASE_URL: ${{ secrets.CORPUS_DATABASE_URL }}
+      DATABASE_CA: ${{ secrets.CORPUS_DATABASE_CA }}
+      CORPUS_GITHUB_TOKEN: ${{ secrets.CORPUS_GITHUB_TOKEN }}
+      DOMAIN: ${{ inputs.domain || 'puzzles' }}
+      LIMIT: ${{ inputs.limit }}
+      MAX_DB_MB: ${{ inputs.max_db_mb || '450' }}
+    steps:
+      - id: ready
+        working-directory: .
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ -n "$CORPUS_GITHUB_TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::CORPUS_DATABASE_URL and CORPUS_GITHUB_TOKEN are not set, so nothing was imported."; fi
+      - if: steps.ready.outputs.ok
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.ok
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: chessmaster-next/package-lock.json }
+      - if: steps.ready.outputs.ok
+        run: npm ci --ignore-scripts
+      - if: steps.ready.outputs.ok
+        run: |
+          if [ -n "$DATABASE_CA" ]; then printf '%s\n' "$DATABASE_CA" > "$RUNNER_TEMP/db-ca.crt"; case "$DATABASE_URL" in *\?*) s='&';; *) s='?';; esac; export DATABASE_URL="${DATABASE_URL}${s}sslmode=verify-full&sslrootcert=$RUNNER_TEMP/db-ca.crt"; fi
+          args=(--domain "$DOMAIN" --max-db-mb "$MAX_DB_MB"); [ -n "$LIMIT" ] && args+=(--limit "$LIMIT")
+          npm run -s corpus:ingest -- "${args[@]}"

@@ -8,6 +8,7 @@ const RANKS = [8, 7, 6, 5, 4, 3, 2, 1];
 const LIGHT = "#eeeed2";
 const DARK = "#769656";
 const SEL = "rgba(255,255,80,0.45)";
+const MARK = "rgba(230,176,74,0.42)";
 const TARGET = "rgba(20,85,30,0.35)";
 
 const PIECE_NAME: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
@@ -18,10 +19,12 @@ const PIECE_NAME: Record<string, string> = { p: "pawn", n: "knight", b: "bishop"
 // Memoized: a parent re-render (e.g. a per-second clock tick) does NOT re-parse the FEN or
 // re-render 64 squares unless fen/selected/legalTargets/onSquare actually change.
 function BoardImpl({
-  fen, selected, legalTargets, onSquare, size = 480,
+  fen, selected, legalTargets, onSquare, size = 480, flipped = false, marks,
 }: {
   fen: string; selected: string | null; legalTargets: string[];
   onSquare: (sq: string) => void; size?: number;
+  flipped?: boolean;                 // view from Black's side
+  marks?: readonly string[];         // squares to highlight, e.g. the last move
 }) {
   const g = new ChessGame(fen);
   const board = g.board(); // board()[0] is rank 8
@@ -45,8 +48,10 @@ function BoardImpl({
         boxShadow: "0 10px 30px rgba(0,0,0,.5)",
       }}
     >
-      {RANKS.map((rank, r) =>
-        FILES.map((file, c) => {
+      {RANKS.map((_, row) =>
+        FILES.map((__, col) => {
+          const r = flipped ? 7 - row : row, c = flipped ? 7 - col : col;
+          const rank = RANKS[r], file = FILES[c];
           const sq = file + rank;
           const piece = board[r][c];
           const isDark = (r + c) % 2 === 1;
@@ -64,7 +69,7 @@ function BoardImpl({
               aria-pressed={isSel}
               onClick={() => onSquare(sq)}
               style={{
-                background: isCheck ? "rgba(220,60,60,0.6)" : bg,
+                background: isCheck ? "rgba(220,60,60,0.6)" : marks?.includes(sq) ? `linear-gradient(${MARK}, ${MARK}), ${bg}` : bg,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 position: "relative", cursor: "pointer", border: "none", padding: 0,
               }}
