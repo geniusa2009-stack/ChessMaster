@@ -36,6 +36,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <!-- Supabase Realtime (للمسابقات الحية) --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<!-- مكتبة الألغاز والتقييمات --><script src="corpus-client.js"></script>
 <style>
   :root{
     --green:#81b64c; --green-deep:#769656; --green-glow:#a3d160;
@@ -598,6 +599,7 @@
   .quest-row.done .q-name{ color:var(--green) }
   /* Genius Ahmed Ibrahim — Blunder Vault */
   .pz-vault-btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:12px; border-radius:12px; border:1px solid rgba(226,85,85,.4); background:rgba(226,85,85,.10); color:#ffb4b4; font-family:'Cairo'; font-weight:800; font-size:13px; cursor:pointer }
+  .cz-card{ display:flex; flex-direction:column; gap:8px }
   .pz-vault-btn:hover{ background:rgba(226,85,85,.18) }
   .pz-vault-btn .pv-ic{ display:inline-flex } .pz-vault-btn .pv-ic svg{ width:18px; height:18px }
   .vault-card{ position:relative; width:min(560px,96vw); max-height:90vh; overflow:auto; padding:28px 22px; border-radius:22px; background:rgba(24,26,20,.9); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border:1px solid rgba(226,85,85,.35); box-shadow:0 30px 90px rgba(0,0,0,.6) }
@@ -839,8 +841,16 @@
                 <button class="pz-dbtn" id="pzShowBtn" title="أظهر الحل / Show Solution"></button>
               </div>
               <div id="puzzleCoachFeedback" class="pz-coach"></div>
+              <div class="card cz-card" id="czCard"><h3 data-i18n="cz.title">مكتبة الألغاز</h3>
+                <select id="czMode" class="op-select" aria-label="Mode"><option value="adaptive" data-i18n="cz.mode.adaptive">ألغاز بمستواك</option><option value="daily" data-i18n="cz.mode.daily">لغز اليوم</option><option value="review" data-i18n="cz.mode.review">راجع أخطاءك</option><option value="timed3" data-i18n="cz.mode.timed3">تحدي 3 دقائق</option><option value="timed5" data-i18n="cz.mode.timed5">تحدي 5 دقائق</option><option value="streak" data-i18n="cz.mode.streak">البقاء: خطأ واحد ينهي التحدي</option><option value="classic" data-i18n="cz.mode.classic">الألغاز الأصلية</option></select>
+                <select id="czLevel" class="op-select" aria-label="Difficulty"><option value="" data-i18n="cz.level.my">مستواك</option><option value="easy" data-i18n="cz.level.easy">سهل</option><option value="medium" data-i18n="cz.level.medium">متوسط</option><option value="hard" data-i18n="cz.level.hard">صعب</option><option value="expert" data-i18n="cz.level.expert">خبير</option></select>
+                <select id="czTheme" class="op-select" aria-label="Theme"><option value="" data-i18n="cz.theme.all">كل الأفكار</option><option value="advancedPawn" data-i18n="czt.advancedPawn">بيدق متقدم</option><option value="advantage" data-i18n="czt.advantage">كسب أفضلية</option><option value="anastasiaMate" data-i18n="czt.anastasiaMate">مات أنستازيا</option><option value="arabianMate" data-i18n="czt.arabianMate">المات العربي</option><option value="attackingF2F7" data-i18n="czt.attackingF2F7">هجوم على f2 أو f7</option><option value="attraction" data-i18n="czt.attraction">جذب</option><option value="backRankMate" data-i18n="czt.backRankMate">مات الصف الأخير</option><option value="balestraMate" data-i18n="czt.balestraMate">مات باليسترا</option><option value="bishopEndgame" data-i18n="czt.bishopEndgame">نهاية فيلة</option><option value="blindSwineMate" data-i18n="czt.blindSwineMate">مات الرخين على الصف السابع</option><option value="bodenMate" data-i18n="czt.bodenMate">مات بودن</option><option value="capturingDefender" data-i18n="czt.capturingDefender">أخذ المدافع</option><option value="castling" data-i18n="czt.castling">تبييت</option><option value="clearance" data-i18n="czt.clearance">إخلاء</option><option value="collinearMove" data-i18n="czt.collinearMove">حركة على الخط نفسه</option><option value="cornerMate" data-i18n="czt.cornerMate">مات الزاوية</option><option value="crushing" data-i18n="czt.crushing">أفضلية حاسمة</option><option value="defensiveMove" data-i18n="czt.defensiveMove">نقلة دفاعية</option><option value="deflection" data-i18n="czt.deflection">صرف المدافع</option><option value="discoveredAttack" data-i18n="czt.discoveredAttack">هجوم مكشوف</option><option value="discoveredCheck" data-i18n="czt.discoveredCheck">كش مكشوف</option><option value="doubleBishopMate" data-i18n="czt.doubleBishopMate">مات الفيلين</option><option value="doubleCheck" data-i18n="czt.doubleCheck">كش مزدوج</option><option value="dovetailMate" data-i18n="czt.dovetailMate">مات ذيل الحمامة</option><option value="enPassant" data-i18n="czt.enPassant">الأخذ بالمرور</option><option value="endgame" data-i18n="czt.endgame">نهاية المباراة</option><option value="epauletteMate" data-i18n="czt.epauletteMate">مات الكتفين</option><option value="equality" data-i18n="czt.equality">تحقيق التعادل</option><option value="exposedKing" data-i18n="czt.exposedKing">ملك مكشوف</option><option value="fork" data-i18n="czt.fork">شوكة</option><option value="hangingPiece" data-i18n="czt.hangingPiece">قطعة بلا حماية</option><option value="hookMate" data-i18n="czt.hookMate">مات الخطاف</option><option value="interference" data-i18n="czt.interference">اعتراض</option><option value="intermezzo" data-i18n="czt.intermezzo">نقلة بينية</option><option value="killBoxMate" data-i18n="czt.killBoxMate">مات الصندوق</option><option value="kingsideAttack" data-i18n="czt.kingsideAttack">هجوم على جناح الملك</option><option value="knightEndgame" data-i18n="czt.knightEndgame">نهاية أحصنة</option><option value="long" data-i18n="czt.long">ثلاث نقلات</option><option value="master" data-i18n="czt.master">مباراة أستاذ</option><option value="masterVsMaster" data-i18n="czt.masterVsMaster">أستاذ ضد أستاذ</option><option value="mate" data-i18n="czt.mate">كش ملك</option><option value="mateIn1" data-i18n="czt.mateIn1">مات في 1</option><option value="mateIn2" data-i18n="czt.mateIn2">مات في 2</option><option value="mateIn3" data-i18n="czt.mateIn3">مات في 3</option><option value="mateIn4" data-i18n="czt.mateIn4">مات في 4</option><option value="mateIn5" data-i18n="czt.mateIn5">مات في 5 أو أكثر</option><option value="middlegame" data-i18n="czt.middlegame">وسط المباراة</option><option value="morphysMate" data-i18n="czt.morphysMate">مات مورفي</option><option value="oneMove" data-i18n="czt.oneMove">نقلة واحدة</option><option value="opening" data-i18n="czt.opening">افتتاح</option><option value="operaMate" data-i18n="czt.operaMate">مات الأوبرا</option><option value="pawnEndgame" data-i18n="czt.pawnEndgame">نهاية بيادق</option><option value="pillsburysMate" data-i18n="czt.pillsburysMate">مات بيلسبري</option><option value="pin" data-i18n="czt.pin">تثبيت</option><option value="promotion" data-i18n="czt.promotion">ترقية</option><option value="queenEndgame" data-i18n="czt.queenEndgame">نهاية وزراء</option><option value="queenRookEndgame" data-i18n="czt.queenRookEndgame">نهاية وزير ورخ</option><option value="queensideAttack" data-i18n="czt.queensideAttack">هجوم على جناح الوزير</option><option value="quietMove" data-i18n="czt.quietMove">نقلة هادئة</option><option value="rookEndgame" data-i18n="czt.rookEndgame">نهاية رخاخ</option><option value="sacrifice" data-i18n="czt.sacrifice">تضحية</option><option value="short" data-i18n="czt.short">نقلتان</option><option value="skewer" data-i18n="czt.skewer">سيخ</option><option value="smotheredMate" data-i18n="czt.smotheredMate">المات المخنوق</option><option value="superGM" data-i18n="czt.superGM">مباراة نخبة الأساتذة</option><option value="swallowstailMate" data-i18n="czt.swallowstailMate">مات ذيل السنونو</option><option value="trappedPiece" data-i18n="czt.trappedPiece">قطعة محاصرة</option><option value="triangleMate" data-i18n="czt.triangleMate">مات المثلث</option><option value="underPromotion" data-i18n="czt.underPromotion">ترقية لغير الوزير</option><option value="veryLong" data-i18n="czt.veryLong">أربع نقلات أو أكثر</option><option value="vukovicMate" data-i18n="czt.vukovicMate">مات فوكوفيتش</option><option value="xRayAttack" data-i18n="czt.xRayAttack">هجوم خلف القطعة</option><option value="zugzwang" data-i18n="czt.zugzwang">زوغزوانغ</option></select>
+                <select id="czOpening" class="op-select" aria-label="Opening"><option value="" data-i18n="cz.opening.all">كل الافتتاحيات</option></select>
+                <div class="status-sub" id="czTotal"></div>
+              </div>
               <button class="pz-vault-btn" id="btnBlunderVault"><span class="pv-ic" data-icon="vault"></span> <span data-i18n="vault.btn">بنك الأخطاء</span></button>
               <div class="card pz-progress"><div class="xp-wrap"><div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div><div class="status-sub" style="margin-top:8px"><span id="xpVal">0</span> <span data-i18n="pz.solvedTotal">XP — حُلّ إجمالاً</span> <b id="solvedCount">0</b></div></div></div>
+              <div class="card" id="czHistoryCard"><h3 data-i18n="cz.history">آخر الألغاز</h3><div class="history-list" id="czHistory"></div></div>
             </div>
           </div>
 
@@ -861,6 +871,7 @@
               </div>
               <div id="opCoach" class="op-coach"></div>
               <div id="opProgress" class="op-progress"></div>
+              <button class="btn-ghost full" id="opPuzzlesBtn" style="display:none" data-i18n="cz.fromOpening">ألغاز من هذه الافتتاحية</button>
             </div>
           </div>
           <!-- ARENA (online multiplayer) panel -->
@@ -893,6 +904,7 @@
       <div style="max-width:1120px; margin:0 auto">
         <h2 class="sec" data-i18n="lessons.title">الدروس المصوّرة</h2>
         <div class="player-box" id="playerBox"><div class="player-empty" data-i18n="lessons.pick">اختر درساً لبدء المشاهدة (مشغّل محمي بدون كوكيز)</div></div>
+        <button class="btn-ghost full" id="lessonPuzzlesBtn" style="display:none; margin-bottom:12px" data-i18n="cz.trainLevel">ألغاز بهذا المستوى</button>
         <div class="card"><h3 data-i18n="card.byLevel">مقسّمة حسب المستوى</h3><div class="lesson-grid" id="lessonGrid"></div></div>
       </div>
     </div>
@@ -1729,6 +1741,7 @@ function pzFeedback(text){ const fb=pzg('puzzleCoachFeedback'); if(fb){ fb.textC
 
 /* [TASK 2] تحميل اللغز الحالي مع تصفير الحالة */
 function loadCurrentPuzzle(){
+  if(czNext()) return;
   if(!board) initBoard(); setMode('puzzle');
   pzLoadState();
   PZ.moveIndex=0; PZ.hintCount=0; PZ.viewedSolution=false; pzLocked=false;
@@ -1743,7 +1756,7 @@ function loadCurrentPuzzle(){
   const fb=pzg('puzzleCoachFeedback'); if(fb){ fb.classList.remove('show'); fb.textContent=''; }
   setTimeout(()=>{ board.resize(); decoratePersist(); },50);
 }
-function loadDailyPuzzle(){ loadCurrentPuzzle(); }
+function loadDailyPuzzle(){ czStart('daily'); }
 
 /* [TASK 2] حلقة التحقّق الصارمة من النقلات */
 function pzDrop(src,tgt){
@@ -1753,11 +1766,12 @@ function pzDrop(src,tgt){
   const promo=legal.some(m=>m.flags.includes('p'))?'q':undefined;
   const uci=src+tgt+(promo||'');
   const expect=pzSol[PZ.moveIndex]||'';
-  const correct=(uci===expect)||(uci.slice(0,4)===expect.slice(0,4));
+  const altMate=uci.slice(0,4)!==expect.slice(0,4)&&czIsMate(src,tgt,promo);
+  const correct=(uci===expect)||(uci.slice(0,4)===expect.slice(0,4))||altMate;
   if(!correct){ pzWrong(tgt); return false; }             /* [reversion] snapback عبر onDrop */
-  pzGame.move({from:src,to:tgt,promotion:expect[4]||promo}); board.position(pzGame.fen()); lastMove={from:src,to:tgt}; decoratePersist();
+  pzGame.move({from:src,to:tgt,promotion:altMate?promo:(expect[4]||promo)}); board.position(pzGame.fen()); lastMove={from:src,to:tgt}; decoratePersist();
   PZ.moveIndex++;
-  if(PZ.moveIndex>=pzSol.length){ pzVictory(); return true; }
+  if(altMate||PZ.moveIndex>=pzSol.length){ pzVictory(); return true; }
   pzLocked=true;
   setTimeout(()=>{ pzPlayOpponent(); }, 400);             /* الخصم يردّ آلياً */
   return true;
@@ -1773,15 +1787,17 @@ function pzWrong(sq){
   const el=document.querySelector('#board .square-'+sq);
   if(el){ el.classList.remove('square-error'); void el.offsetWidth; el.classList.add('square-error'); setTimeout(()=>el.classList.remove('square-error'),650); }
   toast(t('toast.wrongMove'));
+  if(pzData&&pzData.corpus) czFail();
 }
 function pzVictory(){
   pzLocked=true;
-  PZ.streak++; PZ.elo+=15; try{ var _pp=getProfile(); if(PZ.streak>(_pp.highestStreak||0)){ _pp.highestStreak=PZ.streak; saveProfile(); } }catch(_){}
+  if(pzData&&pzData.corpus) czWinRating(); else { PZ.streak++; PZ.elo+=15; } try{ var _pp=getProfile(); if(PZ.streak>(_pp.highestStreak||0)){ _pp.highestStreak=PZ.streak; saveProfile(); } }catch(_){}
   const xp=Math.max(15,Math.round((pzData?pzData.elo:1200)/55));
   addXP(xp);
   const key='pz_'+(pzData?pzData.id:PZ.idx); pzSolvedSet.add(key); saveSolved(); if(PZ.streak>=25) unlockCert('bronze');
   if(pzSolvedSet.size>=1) earnBadge('first'); if(pzSolvedSet.size>=3) earnBadge('three'); if(pzSolvedSet.size>=10) earnBadge('ten'); if(pzSolvedSet.size>=25) earnBadge('puzzler');
   vib([30,40,60]); pzUpdateHeader(); pzCoachFeedback(true); try{ questProgress('puzzles'); }catch(_){} try{ dynQuestProgress('q_mates'); }catch(_){}
+  if(pzData&&pzData.corpus){ czSolved(xp); return; }
   PZ.idx++; pzSaveState();
   celebrate(xp, ()=>loadCurrentPuzzle());
 }
@@ -1789,6 +1805,7 @@ function pzVictory(){
 /* [TASK 3] محرّك التلميح التصاعدي (3 مستويات) */
 function getPuzzleHint(){
   if(!pzGame||pzLocked) return;
+  if(!czHelp()) return;
   const expect=pzSol[PZ.moveIndex]; if(!expect) return;
   const from=expect.slice(0,2), to=expect.slice(2,4);
   PZ.hintCount++; clearHints();
@@ -1800,6 +1817,9 @@ function getPuzzleHint(){
 /* [TASK 4] عارض الحل الآلي (تأخير 800ms بين النقلات) */
 async function showPuzzleSolution(){
   if(!pzData) return;
+  if(!czHelp()) return;
+  if(pzData.corpus){ if(pzLocked) return; czFail(); }
+  const shown=pzData;
   PZ.viewedSolution=true; PZ.streak=0; pzSaveState(); pzUpdateHeader();
   pzLocked=true;
   const host=pzg('board'); if(host) host.style.pointerEvents='none';
@@ -1811,11 +1831,12 @@ async function showPuzzleSolution(){
   }
   if(host) host.style.pointerEvents='';
   pzCoachFeedback(false);
-  setTimeout(()=>{ PZ.idx++; pzSaveState(); loadCurrentPuzzle(); }, 2800);
+  setTimeout(()=>{ if(shown.corpus){ if(pzData===shown&&mode==='puzzle'){ czLeave(); loadCurrentPuzzle(); } return; } PZ.idx++; pzSaveState(); loadCurrentPuzzle(); }, 2800);
 }
 
 /* [TASK 5] مدرّب الذكاء بالعربي المصري */
 function pzCoachFeedback(win){
+  if(pzData&&pzData.corpus){ czCoach(win); return; }
   const th=pzData?pzData.theme:''; const nm=(currentUser&&(currentUser.username||currentUser.name))||'بطل';
   let sans=[]; try{ const line=new Chess(pzData.fen); for(const u of pzSol){ const m=line.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'}); if(m) sans.push(m.san); else break; } }catch(_){}
   let idea;
@@ -1830,7 +1851,7 @@ function pzCoachFeedback(win){
 (function bindPuzzleDock(){
   const h=pzg('pzHintBtn'); if(h) h.addEventListener('click',getPuzzleHint);
   const r=pzg('pzRetryBtn'); if(r) r.addEventListener('click',function(){ if(pzData){ PZ.viewedSolution=false; PZ.hintCount=0; loadCurrentPuzzle(); } });
-  const s=pzg('pzSkipBtn'); if(s) s.addEventListener('click',function(){ PZ.streak=0; PZ.idx++; pzSaveState(); loadCurrentPuzzle(); });
+  const s=pzg('pzSkipBtn'); if(s) s.addEventListener('click',function(){ if(czSkip()) return; PZ.streak=0; PZ.idx++; pzSaveState(); loadCurrentPuzzle(); });
   const v=pzg('pzShowBtn'); if(v) v.addEventListener('click',showPuzzleSolution);
 })();
 
@@ -2079,7 +2100,7 @@ const LESSONS=[
 let lessonsRendered=false;
 function renderLessons(){ if(lessonsRendered) return; lessonsRendered=true; const grid=document.getElementById('lessonGrid'); grid.innerHTML='';
   LESSONS.forEach(l=>{ const c=document.createElement('div'); c.className='lesson'; c.innerHTML='<div class="thumb">'+l.icon+'</div><div class="t">'+(curLang()==='ar'?l.title:(l.titleEn||l.title))+'</div><div class="lv">'+t('home.level')+': '+t('bot.'+({'مبتدئ':'beginner','متوسط':'intermediate','متقدم':'advanced'}[l.level]||'beginner'))+'</div>'; c.addEventListener('click',()=>playLesson(l)); grid.appendChild(c); }); }
-function playLesson(l){ const box=document.getElementById('playerBox'); box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+l.id+'?rel=0&modestbranding=1" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>'; box.scrollIntoView({behavior:'smooth',block:'start'}); }
+function playLesson(l){ const box=document.getElementById('playerBox'); box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+l.id+'?rel=0&modestbranding=1" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>'; box.scrollIntoView({behavior:'smooth',block:'start'}); const lb=document.getElementById('lessonPuzzlesBtn'); if(lb&&cz.manifest){ lb.dataset.level={'مبتدئ':'easy','متوسط':'medium','متقدم':'hard'}[l.level]||'easy'; lb.style.display=''; } }
 
 /* Genius Ahmed Ibrahim — المسابقات الحية أونلاين بين الطلاب عبر Supabase Realtime */
 /* تفعيل المسابقات الحية: أنشئ مشروع Supabase مجاني وضع الرابط والمفتاح أدناه — بقلم المطوّر Genius Ahmed Ibrahim.
@@ -2250,13 +2271,12 @@ function classifyCp(loss,isBest,mv,afterWhiteCp){
 }
 async function analyzeGame(){
   const depth = (sfReady&&sf)?12:3;
-  const info=document.getElementById('revInfo');
+  const info=document.getElementById('revInfo'); czEvals={s:0,l:0,e:0};
   for(let i=1;i<reviewFrames.length;i++){
     const fr=reviewFrames[i]; const mv=fr.mv; if(!mv) continue;
     const fenBefore=reviewFrames[i-1].fen, fenAfter=fr.fen;
     if(info) info.textContent='🔬 تحليل النقلة '+i+' / '+(reviewFrames.length-1);
-    const before=await sfEval(fenBefore,depth);
-    const after=await sfEval(fenAfter,Math.max(1,depth-1));
+    const pair=await czEvalPair(fenBefore,fenAfter,mv,depth), before=pair.before, after=pair.after;
     const playedForMover=-after.cp; const loss=before.cp-playedForMover;
     const isBest = !!(before.best) && (before.best === (mv.from+mv.to+(mv.promotion||'')));
     const afterWhite = (fenAfter.split(' ')[1]==='w') ? after.cp : -after.cp;
@@ -2307,12 +2327,12 @@ function copyText(t,msg){ try{ if(navigator.clipboard&&navigator.clipboard.write
 function resignGame(){ if(mode!=='play'||!gameActive||gameRecorded){ toast('لا توجد مباراة جارية'); return; } gameActive=false; stopClocks(); recordGame('loss'); enableReview(); showEndOverlay('loss','استسلمتَ — خسرت المباراة'); }
 function takeback(){ if(mode!=='play'||!gameActive){ toast('التراجع متاح أثناء اللعب'); return; } if(matchRanked){ toast('🏆 المباراة المصنّفة: التراجع معطّل'); return; } if(arena.on){ toast('غير متاح في البطولة'); return; } if(thinking){ toast('انتظر نقلة الخصم'); return; } if(game.turn()!==playerColor){ toast('انتظر نقلة الخصم'); return; } if(game.history().length<2){ toast('لا توجد نقلات كافية'); return; } game.undo(); game.undo(); moveCount=Math.max(0,moveCount-2); if(reviewFrames.length>=3){ reviewFrames.pop(); reviewFrames.pop(); } else reviewFrames=[{fen:game.fen(),from:null,to:null}]; lastMove=null; board.position(game.fen(),true); const m=document.getElementById('moveV'); if(m) m.textContent=moveCount; clearHints(); decoratePersist(); updateStatus(); updateEvalBar(evalWhiteCp(game)); renderMoveList(); renderCapTray(); toast('↩️ تم التراجع عن نقلتك'); }
 function flipBoard(){ if(board){ board.flip(); setTimeout(decoratePersist,40); toast('🔃 قُلبت الرقعة'); } }
-function showAnalysisSummary(){ const card=document.getElementById('analysisCard'), body=document.getElementById('analysisBody'); if(!card||!body) return; const cnt={brilliant:0,best:0,good:0,inaccuracy:0,blunder:0}; let sum=0,n=0; for(const fr of reviewFrames){ if(fr.quality&&fr.quality!=='op'){ if(cnt[fr.quality]!==undefined) cnt[fr.quality]++; if(typeof fr.loss==='number'){ sum+=Math.max(0,fr.loss); n++; } } } const avg=n?sum/n:0; const acc=Math.max(20,Math.min(99,Math.round(100-avg/8))); const ic={brilliant:'🌟',best:'✅',good:'👍',inaccuracy:'⚠️',blunder:'❌'}; let rows=''; for(const k of ['brilliant','best','good','inaccuracy','blunder']) rows+='<div class="sum-row"><span>'+ic[k]+'</span><b>'+cnt[k]+'</b></div>'; body.innerHTML='<div class="acc">دقّتك التقريبية: <b>'+acc+'%</b></div><div class="sum-grid">'+rows+'</div>'; card.style.display='block'; }
+function showAnalysisSummary(){ const card=document.getElementById('analysisCard'), body=document.getElementById('analysisBody'); if(!card||!body) return; const cnt={brilliant:0,best:0,good:0,inaccuracy:0,blunder:0}; let sum=0,n=0; for(const fr of reviewFrames){ if(fr.quality&&fr.quality!=='op'){ if(cnt[fr.quality]!==undefined) cnt[fr.quality]++; if(typeof fr.loss==='number'){ sum+=Math.max(0,fr.loss); n++; } } } const avg=n?sum/n:0; const acc=Math.max(20,Math.min(99,Math.round(100-avg/8))); const ic={brilliant:'🌟',best:'✅',good:'👍',inaccuracy:'⚠️',blunder:'❌'}; let rows=''; for(const k of ['brilliant','best','good','inaccuracy','blunder']) rows+='<div class="sum-row"><span>'+ic[k]+'</span><b>'+cnt[k]+'</b></div>'; body.innerHTML='<div class="acc">دقّتك التقريبية: <b>'+acc+'%</b></div><div class="sum-grid">'+rows+'</div>'; card.style.display='block';  if(czEvals.s+czEvals.l+czEvals.e) body.insertAdjacentHTML('beforeend','<div class="status-sub">'+translate('cz.evals').replace('{s}',czEvals.s).replace('{l}',czEvals.l).replace('{e}',czEvals.e)+'</div>'); }
 (function wireExtras(){ const $=id=>document.getElementById(id);
   if($('soundBtn')) $('soundBtn').addEventListener('click',()=>{ soundOn=!soundOn; const ic=document.querySelector('#soundBtn .di-ic'); if(ic && typeof ICONS!=='undefined') ic.innerHTML=ICONS[soundOn?'vol':'mute']; toast(soundOn?'الصوت مُفعّل':'الصوت مكتوم'); });
   if($('fsBtn')) $('fsBtn').addEventListener('click',()=>{ try{ if(!document.fullscreenElement){ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } else if(document.exitFullscreen) document.exitFullscreen(); }catch(e){} setTimeout(()=>{ if(board){ board.resize(); decoratePersist(); } },100); });
   document.addEventListener('fullscreenchange',()=>{ setTimeout(()=>{ if(board){ board.resize(); decoratePersist(); clearHints(); } },120); });
-  if($('resetBtn')) $('resetBtn').addEventListener('click',()=>{ const ans=prompt('⚠️ تحذير: سيتم حذف كل تقدّمك ونقاطك وسجلّك نهائياً.\nاكتب الكلمة DELETE (بأحرف كبيرة) للتأكيد:'); if(ans===null) return; if(ans.trim()!=='DELETE'){ toast('أُلغيت العملية — لم تُكتب DELETE'); return; } ['cm_pz_progress','cm_pz_daily','chessmaster_xp','chessmaster_badges','chessmaster_solved','chessmaster_history','cm_xp_sig','cm_leaderboard','chessmaster_account'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); toast('🗑️ حُذفت البيانات — جارٍ إعادة التحميل'); setTimeout(()=>location.reload(),900); });
+  if($('resetBtn')) $('resetBtn').addEventListener('click',()=>{ const ans=prompt('⚠️ تحذير: سيتم حذف كل تقدّمك ونقاطك وسجلّك نهائياً.\nاكتب الكلمة DELETE (بأحرف كبيرة) للتأكيد:'); if(ans===null) return; if(ans.trim()!=='DELETE'){ toast('أُلغيت العملية — لم تُكتب DELETE'); return; } ['cm_cz_state','cm_pz_progress','cm_pz_daily','chessmaster_xp','chessmaster_badges','chessmaster_solved','chessmaster_history','cm_xp_sig','cm_leaderboard','chessmaster_account'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); toast('🗑️ حُذفت البيانات — جارٍ إعادة التحميل'); setTimeout(()=>location.reload(),900); });
   if($('resignBtn')) $('resignBtn').addEventListener('click',resignGame);
   if($('takebackBtn')) $('takebackBtn').addEventListener('click',takeback);
   if($('flipBtn')) $('flipBtn').addEventListener('click',flipBoard);
@@ -2754,6 +2774,7 @@ function setLanguage(lang){
   document.documentElement.dir=(lang==='ar')?'rtl':'ltr';
   var dict=i18nDict[lang];
   document.querySelectorAll('[data-i18n]').forEach(function(el){ var k=el.getAttribute('data-i18n'); var v=(dict[k]!=null)?dict[k]:i18nDict.en[k]; if(v!=null) el.textContent=v; });
+  try{ czRefresh(); }catch(_){}
 }
 var LANG_ORDER=['ar','en','fr','es','ru'], LANG_NAMES={ar:'العربية',en:'English',fr:'Français',es:'Español',ru:'Русский'};
 function cycleLanguage(){ var cur; try{ cur=localStorage.getItem('cm_lang')||'ar'; }catch(_){ cur='ar'; } var i=LANG_ORDER.indexOf(cur); i=(i+1)%LANG_ORDER.length; var nl=LANG_ORDER[i]; setLanguage(nl); playClickSound(); if(typeof toast==='function') toast('🌐 '+LANG_NAMES[nl]); }
@@ -3271,6 +3292,142 @@ function getProfile(){ if(!_profile) initProfile(); return _profile; }
 function saveProfile(){ if(_profile) SecureStore.set(PROFILE_KEY, _profile); }
 /* neutralize the legacy XP checksum watchdog (SecureStore now guards progression) */
 try{ if(typeof _vault!=='undefined'){ _vault.sync=function(){}; _vault.check=function(){ return true; }; } }catch(_){}
+
+/* ============================================================================
+   مكتبة الألغاز الكاملة — reads the published corpus through corpus-client.js.
+   Everything stays in this browser: rating, history, due reviews and best scores (cm_cz_state).
+   If the library cannot be reached, the original 12 puzzles are used exactly as before.
+   ============================================================================ */
+const CZ_BANDS={easy:[400,1199],medium:[1200,1699],hard:[1700,2199],expert:[2200,3400]}, CZ_STEPS=[1,3,7,16,35], CZ_DAY=86400000;
+const CZ_META=['advantage','crushing','equality','mate','long','short','veryLong','oneMove','middlegame','endgame','opening','master','masterVsMaster','superGM'];
+const CZ_OPENING={italian:'Italian_Game',ruy:'Ruy_Lopez',najdorf:'Sicilian_Defense_Najdorf_Variation',french:'French_Defense',qgd:'Queens_Gambit_Declined',caro:'Caro-Kann_Defense'};
+let CZ=(function(){ const d={mode:'adaptive',level:'',theme:'',opening:'',review:[],history:[],best:{},themes:{},daily:''}; try{ return Object.assign(d,JSON.parse(lsGet('cm_cz_state')||'{}')); }catch(_){ return d; } })();
+let cz={p:null,kind:'',req:0,failed:false,hinted:false,run:null,offline:false,weak:'',manifest:null}, czEvals={s:0,l:0,e:0};
+(function mergeCorpusI18n(){ const x={"en":{"cz.title":"Puzzle library","cz.mode.adaptive":"Puzzles at your level","cz.mode.daily":"Puzzle of the day","cz.mode.review":"Review your mistakes","cz.mode.timed3":"3-minute challenge","cz.mode.timed5":"5-minute challenge","cz.mode.streak":"Survival: one mistake ends it","cz.mode.classic":"Original puzzles","cz.level.my":"Your level","cz.level.easy":"Easy","cz.level.medium":"Medium","cz.level.hard":"Hard","cz.level.expert":"Expert","cz.theme.all":"All themes","cz.opening.all":"All openings","cz.find":"Find the best move","cz.loading":"Loading a puzzle…","cz.offline":"The puzzle library is unreachable, so here are the original puzzles","cz.none":"No puzzle matches these choices, so the filters were cleared","cz.reviewEmpty":"No mistakes are due for review right now","cz.dailyDone":"You already solved today’s puzzle","cz.win":"Well done!","cz.lose":"Not this time.","cz.ideas":"Ideas","cz.line":"Line","cz.strikes":"Mistakes","cz.score":"Score","cz.best":"Best","cz.runOver":"Challenge over","cz.noHelp":"No help during a challenge","cz.history":"Recent puzzles","cz.historyEmpty":"No puzzles yet","cz.weak":"Working on a weak spot","cz.source":"puzzles from Lichess (CC0)","cz.fromOpening":"Puzzles from this opening","cz.trainLevel":"Puzzles at this level","cz.evals":"Evaluations: {s} stored, {l} Lichess, {e} engine","cz.modeL":"Mode","cz.levelL":"Difficulty","cz.themeL":"Theme","cz.openingL":"Opening","czt.advancedPawn":"Advanced pawn","czt.advantage":"Win an advantage","czt.anastasiaMate":"Anastasia mate","czt.arabianMate":"Arabian mate","czt.attackingF2F7":"Attack on f2 or f7","czt.attraction":"Attraction","czt.backRankMate":"Back rank mate","czt.balestraMate":"Balestra mate","czt.bishopEndgame":"Bishop endgame","czt.blindSwineMate":"Blind swine mate","czt.bodenMate":"Boden mate","czt.capturingDefender":"Capturing defender","czt.castling":"Castling","czt.clearance":"Clearance","czt.collinearMove":"Move along the line","czt.cornerMate":"Corner mate","czt.crushing":"Decisive advantage","czt.defensiveMove":"Defensive move","czt.deflection":"Deflection","czt.discoveredAttack":"Discovered attack","czt.discoveredCheck":"Discovered check","czt.doubleBishopMate":"Double bishop mate","czt.doubleCheck":"Double check","czt.dovetailMate":"Dovetail mate","czt.enPassant":"En passant","czt.endgame":"Endgame","czt.epauletteMate":"Epaulette mate","czt.equality":"Equalise","czt.exposedKing":"Exposed king","czt.fork":"Fork","czt.hangingPiece":"Hanging piece","czt.hookMate":"Hook mate","czt.interference":"Interference","czt.intermezzo":"Intermezzo","czt.killBoxMate":"Kill box mate","czt.kingsideAttack":"Kingside attack","czt.knightEndgame":"Knight endgame","czt.long":"Three moves","czt.master":"Master","czt.masterVsMaster":"Master vs master","czt.mate":"Mate","czt.mateIn1":"Mate in 1","czt.mateIn2":"Mate in 2","czt.mateIn3":"Mate in 3","czt.mateIn4":"Mate in 4","czt.mateIn5":"Mate in 5 or more","czt.middlegame":"Middlegame","czt.morphysMate":"Morphy's mate","czt.oneMove":"One move","czt.opening":"Opening","czt.operaMate":"Opera mate","czt.pawnEndgame":"Pawn endgame","czt.pillsburysMate":"Pillsbury's mate","czt.pin":"Pin","czt.promotion":"Promotion","czt.queenEndgame":"Queen endgame","czt.queenRookEndgame":"Queen rook endgame","czt.queensideAttack":"Queenside attack","czt.quietMove":"Quiet move","czt.rookEndgame":"Rook endgame","czt.sacrifice":"Sacrifice","czt.short":"Two moves","czt.skewer":"Skewer","czt.smotheredMate":"Smothered mate","czt.superGM":"Super GM game","czt.swallowstailMate":"Swallowstail mate","czt.trappedPiece":"Trapped piece","czt.triangleMate":"Triangle mate","czt.underPromotion":"Under promotion","czt.veryLong":"Four moves or more","czt.vukovicMate":"Vukovic mate","czt.xRayAttack":"X-ray attack","czt.zugzwang":"Zugzwang"},"ar":{"cz.title":"مكتبة الألغاز","cz.mode.adaptive":"ألغاز بمستواك","cz.mode.daily":"لغز اليوم","cz.mode.review":"راجع أخطاءك","cz.mode.timed3":"تحدي 3 دقائق","cz.mode.timed5":"تحدي 5 دقائق","cz.mode.streak":"البقاء: خطأ واحد ينهي التحدي","cz.mode.classic":"الألغاز الأصلية","cz.level.my":"مستواك","cz.level.easy":"سهل","cz.level.medium":"متوسط","cz.level.hard":"صعب","cz.level.expert":"خبير","cz.theme.all":"كل الأفكار","cz.opening.all":"كل الافتتاحيات","cz.find":"أوجد أفضل نقلة","cz.loading":"جارٍ تحميل لغز…","cz.offline":"تعذّر الوصول لمكتبة الألغاز، فهذه الألغاز الأصلية","cz.none":"لا يوجد لغز بهذه الاختيارات، فتم مسح الفلاتر","cz.reviewEmpty":"لا توجد أخطاء مستحقة للمراجعة الآن","cz.dailyDone":"حللت لغز اليوم بالفعل","cz.win":"أحسنت!","cz.lose":"ليست هذه المرة.","cz.ideas":"الأفكار","cz.line":"الخط","cz.strikes":"الأخطاء","cz.score":"النتيجة","cz.best":"الأفضل","cz.runOver":"انتهى التحدي","cz.noHelp":"لا مساعدة أثناء التحدي","cz.history":"آخر الألغاز","cz.historyEmpty":"لا ألغاز بعد","cz.weak":"تدريب على نقطة ضعف","cz.source":"لغز من Lichess (CC0)","cz.fromOpening":"ألغاز من هذه الافتتاحية","cz.trainLevel":"ألغاز بهذا المستوى","cz.evals":"التقييمات: {s} محفوظة، {l} من Lichess، {e} بالمحرّك","cz.modeL":"الوضع","cz.levelL":"الصعوبة","cz.themeL":"الفكرة","cz.openingL":"الافتتاحية","czt.advancedPawn":"بيدق متقدم","czt.advantage":"كسب أفضلية","czt.anastasiaMate":"مات أنستازيا","czt.arabianMate":"المات العربي","czt.attackingF2F7":"هجوم على f2 أو f7","czt.attraction":"جذب","czt.backRankMate":"مات الصف الأخير","czt.balestraMate":"مات باليسترا","czt.bishopEndgame":"نهاية فيلة","czt.blindSwineMate":"مات الرخين على الصف السابع","czt.bodenMate":"مات بودن","czt.capturingDefender":"أخذ المدافع","czt.castling":"تبييت","czt.clearance":"إخلاء","czt.collinearMove":"حركة على الخط نفسه","czt.cornerMate":"مات الزاوية","czt.crushing":"أفضلية حاسمة","czt.defensiveMove":"نقلة دفاعية","czt.deflection":"صرف المدافع","czt.discoveredAttack":"هجوم مكشوف","czt.discoveredCheck":"كش مكشوف","czt.doubleBishopMate":"مات الفيلين","czt.doubleCheck":"كش مزدوج","czt.dovetailMate":"مات ذيل الحمامة","czt.enPassant":"الأخذ بالمرور","czt.endgame":"نهاية المباراة","czt.epauletteMate":"مات الكتفين","czt.equality":"تحقيق التعادل","czt.exposedKing":"ملك مكشوف","czt.fork":"شوكة","czt.hangingPiece":"قطعة بلا حماية","czt.hookMate":"مات الخطاف","czt.interference":"اعتراض","czt.intermezzo":"نقلة بينية","czt.killBoxMate":"مات الصندوق","czt.kingsideAttack":"هجوم على جناح الملك","czt.knightEndgame":"نهاية أحصنة","czt.long":"ثلاث نقلات","czt.master":"مباراة أستاذ","czt.masterVsMaster":"أستاذ ضد أستاذ","czt.mate":"كش ملك","czt.mateIn1":"مات في 1","czt.mateIn2":"مات في 2","czt.mateIn3":"مات في 3","czt.mateIn4":"مات في 4","czt.mateIn5":"مات في 5 أو أكثر","czt.middlegame":"وسط المباراة","czt.morphysMate":"مات مورفي","czt.oneMove":"نقلة واحدة","czt.opening":"افتتاح","czt.operaMate":"مات الأوبرا","czt.pawnEndgame":"نهاية بيادق","czt.pillsburysMate":"مات بيلسبري","czt.pin":"تثبيت","czt.promotion":"ترقية","czt.queenEndgame":"نهاية وزراء","czt.queenRookEndgame":"نهاية وزير ورخ","czt.queensideAttack":"هجوم على جناح الوزير","czt.quietMove":"نقلة هادئة","czt.rookEndgame":"نهاية رخاخ","czt.sacrifice":"تضحية","czt.short":"نقلتان","czt.skewer":"سيخ","czt.smotheredMate":"المات المخنوق","czt.superGM":"مباراة نخبة الأساتذة","czt.swallowstailMate":"مات ذيل السنونو","czt.trappedPiece":"قطعة محاصرة","czt.triangleMate":"مات المثلث","czt.underPromotion":"ترقية لغير الوزير","czt.veryLong":"أربع نقلات أو أكثر","czt.vukovicMate":"مات فوكوفيتش","czt.xRayAttack":"هجوم خلف القطعة","czt.zugzwang":"زوغزوانغ"},"fr":{"cz.title":"Bibliothèque de problèmes","cz.mode.adaptive":"Problèmes à votre niveau","cz.mode.daily":"Problème du jour","cz.mode.review":"Revoir vos erreurs","cz.mode.timed3":"Défi 3 minutes","cz.mode.timed5":"Défi 5 minutes","cz.mode.streak":"Survie : une erreur et c’est fini","cz.mode.classic":"Problèmes d’origine","cz.level.my":"Votre niveau","cz.level.easy":"Facile","cz.level.medium":"Moyen","cz.level.hard":"Difficile","cz.level.expert":"Expert","cz.theme.all":"Tous les thèmes","cz.opening.all":"Toutes les ouvertures","cz.find":"Trouvez le meilleur coup","cz.loading":"Chargement d’un problème…","cz.offline":"Bibliothèque inaccessible : voici les problèmes d’origine","cz.none":"Aucun problème ne correspond : filtres effacés","cz.reviewEmpty":"Aucune erreur à revoir pour le moment","cz.dailyDone":"Vous avez déjà résolu le problème du jour","cz.win":"Bravo !","cz.lose":"Pas cette fois.","cz.ideas":"Idées","cz.line":"Ligne","cz.strikes":"Erreurs","cz.score":"Score","cz.best":"Record","cz.runOver":"Défi terminé","cz.noHelp":"Pas d’aide pendant un défi","cz.history":"Problèmes récents","cz.historyEmpty":"Aucun problème","cz.weak":"Travail d’un point faible","cz.source":"problèmes de Lichess (CC0)","cz.fromOpening":"Problèmes de cette ouverture","cz.trainLevel":"Problèmes de ce niveau","cz.evals":"Évaluations : {s} enregistrées, {l} Lichess, {e} moteur","cz.modeL":"Mode","cz.levelL":"Difficulté","cz.themeL":"Thème","cz.openingL":"Ouverture","czt.attraction":"Attraction","czt.backRankMate":"Mat du couloir","czt.defensiveMove":"Coup défensif","czt.deflection":"Déviation","czt.discoveredAttack":"Attaque à la découverte","czt.endgame":"Finale","czt.fork":"Fourchette","czt.hangingPiece":"Pièce en prise","czt.mate":"Échec et mat","czt.mateIn1":"Mat en 1","czt.mateIn2":"Mat en 2","czt.mateIn3":"Mat en 3","czt.middlegame":"Milieu de partie","czt.opening":"Ouverture","czt.pawnEndgame":"Finale de pions","czt.pin":"Clouage","czt.promotion":"Promotion","czt.quietMove":"Coup tranquille","czt.rookEndgame":"Finale de tours","czt.sacrifice":"Sacrifice","czt.skewer":"Enfilade","czt.smotheredMate":"Mat à l'étouffée","czt.trappedPiece":"Pièce enfermée","czt.zugzwang":"Zugzwang"},"es":{"cz.title":"Biblioteca de problemas","cz.mode.adaptive":"Problemas de tu nivel","cz.mode.daily":"Problema del día","cz.mode.review":"Repasa tus errores","cz.mode.timed3":"Reto de 3 minutos","cz.mode.timed5":"Reto de 5 minutos","cz.mode.streak":"Supervivencia: un error y termina","cz.mode.classic":"Problemas originales","cz.level.my":"Tu nivel","cz.level.easy":"Fácil","cz.level.medium":"Medio","cz.level.hard":"Difícil","cz.level.expert":"Experto","cz.theme.all":"Todos los temas","cz.opening.all":"Todas las aperturas","cz.find":"Encuentra la mejor jugada","cz.loading":"Cargando un problema…","cz.offline":"Biblioteca no disponible: aquí están los problemas originales","cz.none":"Ningún problema coincide: se quitaron los filtros","cz.reviewEmpty":"No hay errores por repasar ahora","cz.dailyDone":"Ya resolviste el problema de hoy","cz.win":"¡Bien hecho!","cz.lose":"Esta vez no.","cz.ideas":"Ideas","cz.line":"Línea","cz.strikes":"Errores","cz.score":"Puntos","cz.best":"Récord","cz.runOver":"Reto terminado","cz.noHelp":"Sin ayuda durante un reto","cz.history":"Problemas recientes","cz.historyEmpty":"Aún no hay problemas","cz.weak":"Trabajando un punto débil","cz.source":"problemas de Lichess (CC0)","cz.fromOpening":"Problemas de esta apertura","cz.trainLevel":"Problemas de este nivel","cz.evals":"Evaluaciones: {s} guardadas, {l} Lichess, {e} motor","cz.modeL":"Modo","cz.levelL":"Dificultad","cz.themeL":"Tema","cz.openingL":"Apertura","czt.attraction":"Atracción","czt.backRankMate":"Mate del pasillo","czt.defensiveMove":"Jugada defensiva","czt.deflection":"Desviación","czt.discoveredAttack":"Ataque a la descubierta","czt.endgame":"Final","czt.fork":"Horquilla","czt.hangingPiece":"Pieza colgada","czt.mate":"Jaque mate","czt.mateIn1":"Mate en 1","czt.mateIn2":"Mate en 2","czt.mateIn3":"Mate en 3","czt.middlegame":"Medio juego","czt.opening":"Apertura","czt.pawnEndgame":"Final de peones","czt.pin":"Clavada","czt.promotion":"Coronación","czt.quietMove":"Jugada tranquila","czt.rookEndgame":"Final de torres","czt.sacrifice":"Sacrificio","czt.skewer":"Enfilada","czt.smotheredMate":"Mate de la coz","czt.trappedPiece":"Pieza atrapada","czt.zugzwang":"Zugzwang"},"ru":{"cz.title":"Библиотека задач","cz.mode.adaptive":"Задачи вашего уровня","cz.mode.daily":"Задача дня","cz.mode.review":"Повторить ошибки","cz.mode.timed3":"Испытание: 3 минуты","cz.mode.timed5":"Испытание: 5 минут","cz.mode.streak":"Выживание: до первой ошибки","cz.mode.classic":"Исходные задачи","cz.level.my":"Ваш уровень","cz.level.easy":"Легко","cz.level.medium":"Средне","cz.level.hard":"Сложно","cz.level.expert":"Эксперт","cz.theme.all":"Все темы","cz.opening.all":"Все дебюты","cz.find":"Найдите лучший ход","cz.loading":"Загрузка задачи…","cz.offline":"Библиотека недоступна, вот исходные задачи","cz.none":"Подходящих задач нет, фильтры сброшены","cz.reviewEmpty":"Сейчас нет ошибок для повторения","cz.dailyDone":"Задача дня уже решена","cz.win":"Отлично!","cz.lose":"Не в этот раз.","cz.ideas":"Идеи","cz.line":"Линия","cz.strikes":"Ошибки","cz.score":"Счёт","cz.best":"Рекорд","cz.runOver":"Испытание окончено","cz.noHelp":"Во время испытания подсказок нет","cz.history":"Последние задачи","cz.historyEmpty":"Задач пока нет","cz.weak":"Работа над слабым местом","cz.source":"задач с Lichess (CC0)","cz.fromOpening":"Задачи из этого дебюта","cz.trainLevel":"Задачи этого уровня","cz.evals":"Оценки: {s} сохранённых, {l} Lichess, {e} движок","cz.modeL":"Режим","cz.levelL":"Сложность","cz.themeL":"Тема","cz.openingL":"Дебют","czt.attraction":"Завлечение","czt.backRankMate":"Мат на последней горизонтали","czt.defensiveMove":"Защитный ход","czt.deflection":"Отвлечение","czt.discoveredAttack":"Вскрытое нападение","czt.endgame":"Эндшпиль","czt.fork":"Вилка","czt.hangingPiece":"Незащищённая фигура","czt.mate":"Мат","czt.mateIn1":"Мат в 1 ход","czt.mateIn2":"Мат в 2 хода","czt.mateIn3":"Мат в 3 хода","czt.middlegame":"Миттельшпиль","czt.opening":"Дебют","czt.pawnEndgame":"Пешечный эндшпиль","czt.pin":"Связка","czt.promotion":"Превращение","czt.quietMove":"Тихий ход","czt.rookEndgame":"Ладейный эндшпиль","czt.sacrifice":"Жертва","czt.skewer":"Сквозной удар","czt.smotheredMate":"Спёртый мат","czt.trappedPiece":"Пойманная фигура","czt.zugzwang":"Цугцванг"}}; Object.keys(x).forEach(l=>{ if(i18nDict[l]) Object.assign(i18nDict[l],x[l]); }); })();
+function czSave(){ lsSet('cm_cz_state',JSON.stringify(CZ)); }
+function czLib(){ return (typeof CMCorpus!=='undefined'&&CMCorpus.live)||null; }
+function czDue(){ const now=Date.now(); return CZ.review.filter(r=>r.due<=now); }
+function czMode(){ return cz.run?cz.run.kind:(cz.kind||CZ.mode); }
+function czLabel(x){ const o=pzg('puzzleObjectiveLabel'); if(o) o.textContent=x; }
+function czThemeName(k){ return translate('czt.'+k); }
+
+/* true: the library handles this visit; false: the original puzzles do */
+function czNext(){
+  if(cz.offline){ cz.offline=false; return false; }
+  if(!czLib()||(CZ.mode==='classic'&&!cz.run&&!cz.kind)) return false;
+  if(!board) initBoard(); setMode('puzzle'); pzLoadState(); pzUpdateHeader();
+  const host=pzg('board'); if(host) host.style.pointerEvents='';
+  if(cz.p){ czShow(cz.p); return true; }
+  if(cz.kind==='review'&&!czDue().length) cz.kind='';
+  const req=++cz.req; pzLocked=true; pzGame=null; czLabel(translate('cz.loading'));
+  czPick().then(p=>{ if(req!==cz.req) return;
+    if(!p){ if(CZ.theme||CZ.opening||CZ.level){ CZ.theme=CZ.opening=CZ.level=''; czSave(); czRefresh(); toast(translate('cz.none')); czNext(); } else czOffline(); return; }
+    cz.p=p; cz.failed=cz.hinted=false; if(mode==='puzzle') czShow(p);
+  }).catch(()=>{ if(req===cz.req) czOffline(); });
+  return true;
+}
+function czOffline(){ czEndRun(true); cz.kind=''; cz.p=null; if(mode!=='puzzle') return; cz.offline=true; toast(translate('cz.offline')); loadCurrentPuzzle(); czRefresh(); }
+function czPick(){
+  const lib=czLib(), m=czMode(), done=id=>pzSolvedSet.has('pz_cz_'+id)||CZ.history.some(h=>h.id===id); cz.weak='';
+  if(m==='daily') return lib.daily(todayStr());
+  if(m==='review') return Promise.resolve(czDue()[0].p);
+  if(cz.run){ const at=Math.min(2800,cz.run.kind==='streak'?600+cz.run.score*65:800+cz.run.score*45); return lib.pick({min:at-60,max:at+60,skip:done}); }
+  let min,max,theme=CZ.theme;
+  if(CZ.level){ min=CZ_BANDS[CZ.level][0]; max=CZ_BANDS[CZ.level][1]; }
+  else { const h=CZ.history.slice(0,10), rate=h.length<5?.6:h.filter(x=>x.ok).length/h.length, r=Math.max(500,Math.min(2900,PZ.elo+(rate>=.8?100:rate<=.4?-150:0))), w=(theme||CZ.opening)?250:100; min=r-w; max=r+w; }
+  if(!theme&&!CZ.opening&&!CZ.level&&CZ.history.length%3===2){ let low=.6; Object.keys(CZ.themes).forEach(k=>{ const x=CZ.themes[k], n=x[0]+x[1]; if(n>=3&&x[0]/n<low){ low=x[0]/n; cz.weak=k; } }); theme=cz.weak; if(theme){ min-=150; max+=150; } }
+  return lib.pick({min:min,max:max,theme:theme,opening:CZ.opening,skip:done}).then(p=>p||(CZ.level?null:lib.pick({min:400,max:3400,theme:CZ.theme,opening:CZ.opening,skip:done})));
+}
+function czShow(p){
+  const tok=++cz.req; PZ.moveIndex=0; PZ.hintCount=0; PZ.viewedSolution=false; gSel=null;
+  clearArrows(); if(fxBurst) fxBurst.innerHTML=''; clearHints(); lastMove=null;
+  const g=new Chess(p.fen), s=p.moves[0], after=new Chess(p.fen); after.move({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]});
+  pzData={id:'cz_'+p.id,fen:after.fen(),elo:p.rating,theme:'',corpus:p}; pzSol=p.moves.slice(1); pzColor=after.turn(); pzGame=g; game=g; pzLocked=true;
+  board.orientation(pzColor==='w'?'white':'black'); board.position(p.fen,false); decoratePersist(); pzUpdateHeader(); pzUpdateBanner(); czStatus();
+  const fb=pzg('puzzleCoachFeedback'); if(fb&&!cz.keep){ fb.classList.remove('show'); fb.textContent=''; } cz.keep=false;
+  if(cz.run&&cz.run.ms&&!cz.run.ends){ cz.run.ends=Date.now()+cz.run.ms; cz.run.timer=setInterval(czTick,250); }
+  setTimeout(()=>{ if(mode==='puzzle'){ board.resize(); decoratePersist(); } },50);
+  setTimeout(()=>{ if(tok!==cz.req||mode!=='puzzle'||pzGame!==g) return; g.move({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]}); board.position(g.fen()); lastMove={from:s.slice(0,2),to:s.slice(2,4)}; decoratePersist(); pzLocked=false; },650);
+}
+function czStatus(){ if(!pzData||!pzData.corpus||mode!=='puzzle') return; const r=cz.run;
+  if(r){ const left=r.ends?Math.max(0,Math.ceil((r.ends-Date.now())/1000)):0; czLabel((r.ms?'⏱ '+Math.floor(left/60)+':'+('0'+left%60).slice(-2)+'  ·  ':'')+translate('cz.score')+' '+r.score+(r.ms?'  ·  '+translate('cz.strikes')+' '+r.strikes+'/3':'')); return; }
+  const th=cz.weak||(czMode()==='adaptive'?CZ.theme:''); czLabel((cz.weak?translate('cz.weak')+': ':'')+(th?czThemeName(th):translate('cz.find'))+'  ·  ≈'+pzData.elo+' Elo'); }
+function czIsMate(from,to,promo){ if(!pzData||!pzData.corpus) return false; const g=new Chess(pzGame.fen()); return !!g.move({from:from,to:to,promotion:promo})&&g.in_checkmate(); }
+function czHelp(){ if(!pzData||!pzData.corpus) return true; if(cz.run){ toast(translate('cz.noHelp')); return false; } cz.hinted=true; return true; }
+function czRate(win){ const p=pzData.corpus, e=1/(1+Math.pow(10,(p.rating-PZ.elo)/400)); PZ.elo=Math.max(400,PZ.elo+(win?Math.max(1,Math.round(32*(1-e))):-Math.max(1,Math.round(32*e)))); }
+function czRated(){ return !cz.run&&czMode()!=='review'; }
+function czLog(ok){ const p=pzData.corpus; CZ.history.unshift({id:p.id,r:p.rating,ok:ok,d:todayStr()}); CZ.history=CZ.history.slice(0,200);
+  p.themes.forEach(k=>{ if(CZ_META.indexOf(k)<0||k==='endgame'){ const x=CZ.themes[k]||(CZ.themes[k]=[0,0]); x[ok?0:1]++; if(x[0]+x[1]>20){ x[0]/=2; x[1]/=2; } } }); }
+/* first mistake on a puzzle: counts once, and the puzzle returns later for review */
+function czFail(){
+  if(cz.failed) return; cz.failed=true; PZ.streak=0;
+  if(czRated()) czRate(false);
+  czLog(false);
+  const p=pzData.corpus, old=CZ.review.find(r=>r.p.id===p.id); if(old){ old.step=0; old.due=Date.now()+600000; } else { CZ.review.unshift({p:p,step:0,due:Date.now()+600000}); CZ.review=CZ.review.slice(0,150); }
+  czSave(); pzSaveState(); pzUpdateHeader(); czRefresh();
+  if(cz.run){ const r=cz.run; r.strikes++; pzLocked=true; const over=r.kind==='streak'||r.strikes>=3; setTimeout(()=>{ if(cz.run!==r) return; cz.p=null; if(over) czEndRun(); else if(mode==='puzzle') loadCurrentPuzzle(); },700); }
+}
+function czWinRating(){ if(!cz.failed) PZ.streak++; if(!cz.failed&&!cz.hinted&&czRated()) czRate(true); }
+function czSolved(xp){
+  const p=pzData.corpus, kind=czMode(), r=CZ.review.findIndex(x=>x.p.id===p.id); if(!cz.failed) czLog(!cz.hinted);
+  if(r>=0&&!cz.failed&&!cz.hinted){ const x=CZ.review[r]; if(x.step>=CZ_STEPS.length) CZ.review.splice(r,1); else { x.due=Date.now()+CZ_STEPS[x.step]*CZ_DAY; x.step++; } }
+  else if(r>=0){ CZ.review[r].due=Date.now()+600000; }
+  if(kind==='daily'){ CZ.daily=todayStr(); cz.kind=''; }
+  if(kind==='review'&&!czDue().length) cz.kind='';
+  cz.p=null; czSave(); pzSaveState(); czRefresh();
+  if(cz.run){ const run=cz.run; run.score++; czStatus(); setTimeout(()=>{ if(cz.run===run&&mode==='puzzle') loadCurrentPuzzle(); },500); return; }
+  celebrate(xp,()=>{ if(mode==='puzzle'&&!cz.p) loadCurrentPuzzle(); });
+}
+function czCoach(win){ const p=pzData.corpus, g=new Chess(p.fen), sans=[]; p.moves.forEach((u,i)=>{ const m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}); if(m&&i) sans.push(m.san); });
+  const ideas=p.themes.filter(k=>CZ_META.indexOf(k)<0); pzFeedback(translate(win?'cz.win':'cz.lose')+' '+translate('cz.ideas')+': '+(ideas.length?ideas:p.themes).slice(0,4).map(czThemeName).join('، '.replace('،',curLang()==='ar'?'،':','))+'  ♟ '+translate('cz.line')+': \u2066'+sans.join(' ')+'\u2069'); }
+function czSkip(){ if(!pzData||!pzData.corpus||mode!=='puzzle') return false; if(cz.run){ if(!pzLocked) czFail(); return true; } if(cz.kind==='daily') cz.kind=''; else if(cz.kind==='review'&&!cz.failed){ const x=CZ.review.find(v=>v.p.id===pzData.corpus.id); if(x) x.due=Date.now()+600000; } PZ.streak=0; pzSaveState(); czLeave(); loadCurrentPuzzle(); czRefresh(); return true; }
+function czLeave(){ if(cz.kind==='daily'){ CZ.daily=todayStr(); cz.kind=''; } cz.p=null; czSave(); czRefresh(); }
+function czTick(){ const r=cz.run; if(!r) return; if(Date.now()>=r.ends) czEndRun(); else czStatus(); }
+function czEndRun(quiet){ const r=cz.run; if(!r) return; clearInterval(r.timer); cz.run=null; cz.kind=''; cz.p=null; cz.req++; const best=Math.max(CZ.best[r.kind]||0,r.score); CZ.best[r.kind]=best; czSave(); czRefresh(); if(quiet) return;
+  const msg=translate('cz.runOver')+' — '+translate('cz.score')+': '+r.score+'  ·  '+translate('cz.best')+': '+best; toast(msg); if(mode==='puzzle'){ pzFeedback(msg); cz.keep=true; loadCurrentPuzzle(); } }
+/* entry point for the mode list, the daily card, the openings page and the lessons page */
+function czStart(m){
+  czEndRun(true); cz.kind=''; cz.p=null; cz.req++; cz.offline=false;
+  if(m==='daily'&&czLib()){ if(CZ.daily===todayStr()) toast(translate('cz.dailyDone')); else cz.kind='daily'; }
+  else if(m==='review'){ if(czDue().length) cz.kind='review'; else toast(translate('cz.reviewEmpty')); }
+  else if(m==='timed3'||m==='timed5'||m==='streak') cz.run={kind:m,ms:m==='streak'?0:(m==='timed3'?180000:300000),score:0,strikes:0,ends:0,timer:0};
+  else if(m==='adaptive'||m==='classic') CZ.mode=m;
+  if(m!=='classic'&&CZ.mode==='classic'&&m!=='daily') CZ.mode='adaptive';
+  czSave(); czRefresh(); loadCurrentPuzzle();
+}
+function czGo(filter){ Object.assign(CZ,{mode:'adaptive',level:'',theme:'',opening:''},filter); czEndRun(true); cz.kind=''; cz.p=null; cz.req++; czSave(); showView('puzzles'); czRefresh(); }
+function czRefresh(){
+  const set=(id,v)=>{ const e=pzg(id); if(e) e.value=v; return e; }, m=cz.manifest;
+  const ms=set('czMode',czMode()); set('czLevel',CZ.level); set('czTheme',CZ.theme);
+  if(ms){ const o=ms.querySelector('[value=review]'), n=czDue().length; o.textContent=translate('cz.mode.review')+(n?' ('+n+')':''); [['czMode','cz.modeL'],['czLevel','cz.levelL'],['czTheme','cz.themeL'],['czOpening','cz.openingL']].forEach(x=>{ const e=pzg(x[0]); if(e) e.setAttribute('aria-label',translate(x[1])); });
+    const own=czMode()==='adaptive'; ['czLevel','czTheme','czOpening'].forEach(id=>{ const e=pzg(id); if(e) e.style.display=own?'':'none'; }); }
+  const op=pzg('czOpening'); if(op){ if(CZ.opening&&![...op.options].some(o=>o.value===CZ.opening)) op.add(new Option(CZ.opening.replace(/_/g,' '),CZ.opening)); op.value=CZ.opening; }
+  const tot=pzg('czTotal'); if(tot) tot.textContent=m?m.puzzles.total.toLocaleString('en-US')+' '+translate('cz.source'):'';
+  const ob=pzg('opPuzzlesBtn'); if(ob) ob.style.display=m?'':'none';
+  const el=pzg('czHistory'); if(el) el.innerHTML=CZ.history.length?CZ.history.slice(0,10).map(h=>'<div class="hist-item"><span class="res '+(h.ok?'win">✓':'loss">✕')+'</span><span class="meta">≈'+(+h.r)+' Elo</span><span class="meta">'+esc(String(h.d))+'</span></div>').join(''):'<div class="empty">'+translate('cz.historyEmpty')+'</div>';
+}
+function czReady(){ const lib=czLib(); if(!lib) return Promise.resolve(null); return lib.ready().then(m=>{ if(m&&!cz.manifest){ cz.manifest=m; /* the home card stated "200 more": show the real count */ const n=m.puzzles.total.toLocaleString('en-US'); Object.keys(i18nDict).forEach(l=>{ const k='dashboard.dailyPuzzles.s'; if(i18nDict[l][k]) i18nDict[l][k]=i18nDict[l][k].replace(/\b200\b/,n); }); retranslateDom(); czRefresh(); czOpenings(); } return m; }); }
+function czOpenings(){ const s=pzg('czOpening'), lib=czLib(); if(!s||s.options.length>5) return; lib.openings().then(list=>{ const f=document.createDocumentFragment(); list.filter(o=>o[1]>0).sort((a,b)=>a[0]<b[0]?-1:1).forEach(o=>f.appendChild(new Option(o[0].replace(/_/g,' ')+' ('+o[1].toLocaleString('en-US')+')',o[0]))); while(s.options.length>1) s.remove(1); s.appendChild(f); s.value=CZ.opening; }).catch(()=>{}); }
+
+/* Stored evaluations first, then Lichess's public evaluation service, then the browser's own engine.
+   Both sides of a move always come from comparable sources, so depth differences never look like mistakes. */
+let czMiss=0;
+async function czLookup(fen,first){ const lib=czLib(); if(!lib) return null; const e=await lib.evaluate(fen,first?(czMiss=0,true):czMiss<3); if(e&&e.source==='lichess') czMiss=0; else if(!e) czMiss++; return e; }
+function czCp(l,white){ const v=l.mate!==null?(l.mate>0?100000-l.mate*100:-100000-l.mate*100):l.cp; return white?v:-v; }
+async function czEvalPair(fenBefore,fenAfter,mv,depth){
+  const white=mv.color==='w', played=mv.from+mv.to+(mv.promotion||''), b=await czLookup(fenBefore,czEvals.s+czEvals.l+czEvals.e===0);
+  if(b&&b.lines.length){ const line=b.lines.find(x=>x.move===played), a=line?null:await czLookup(fenAfter); const val=line?-czCp(line,white):(a&&a.lines.length?czCp(a.lines[0],!white):null);
+    if(val!==null){ czEvals[b.source==='corpus'?'s':'l']++; return {before:{cp:czCp(b.lines[0],white),best:b.lines[0].move},after:{cp:val}}; } }
+  czEvals.e++; return {before:await sfEval(fenBefore,depth),after:await sfEval(fenAfter,Math.max(1,depth-1))};
+}
+(function bindCorpus(){
+  const on=(id,f)=>{ const e=pzg(id); if(e) e.addEventListener(id==='opPuzzlesBtn'||id==='lessonPuzzlesBtn'?'click':'change',()=>f(e)); };
+  on('czMode',e=>czStart(e.value));
+  [['czLevel','level'],['czTheme','theme'],['czOpening','opening']].forEach(x=>on(x[0],e=>{ CZ[x[1]]=e.value; czStart('adaptive'); }));
+  on('opPuzzlesBtn',()=>czGo({opening:CZ_OPENING[OPENINGS_DATABASE[opIdx].id]||''}));
+  on('lessonPuzzlesBtn',e=>czGo({level:e.dataset.level}));
+  czRefresh(); window.addEventListener('load',()=>setTimeout(czReady,300)); window.addEventListener('online',czReady);
+})();
 
 /* end of ChessMaster — جميع الحقوق محفوظة | Genius Ahmed Ibrahim © 2026 */
 })();

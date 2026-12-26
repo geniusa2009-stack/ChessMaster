@@ -1,0 +1,67 @@
+# Rebuilds the library files when the private archives contain a newly completed release, then republishes the preview.
+# Runs entirely on GitHub: a throwaway Postgres receives the verified releases, the exporter writes static files, and the
+# result becomes a "corpus-site-*" release. Unchanged data ends early. Needs the CORPUS_GITHUB_TOKEN secret (read-only).
+name: Library update
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 3 * * 1"
+concurrency:
+  group: corpus-site-data
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+env:
+  EVALUATION_FILES: "4" # about 80 MB each; GitHub Pages allows 1 GB per site
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    outputs:
+      changed: ${{ steps.pack.outputs.changed }}
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: cm }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: chessmaster-next
+    env:
+      DATABASE_URL: postgres://postgres@127.0.0.1:5432/cm
+      CORPUS_GITHUB_TOKEN: ${{ secrets.CORPUS_GITHUB_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: ready
+        working-directory: .
+        run: if [ -n "$CORPUS_GITHUB_TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "::notice::CORPUS_GITHUB_TOKEN is not set, so the library was not checked."; fi
+      - if: steps.ready.outputs.ok
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.ok
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: chessmaster-next/package-lock.json }
+      - if: steps.ready.outputs.ok
+        run: |
+          npm ci --ignore-scripts
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f scripts/dev/supabase-shim.sql
+          for f in supabase/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -1 -f "$f"; done
+          npm run -s corpus:ingest -- --domain puzzles --max-db-mb 20000
+          npm run -s corpus:ingest -- --domain evaluations --limit "$EVALUATION_FILES" --max-db-mb 20000
+      - if: steps.ready.outputs.ok
+        id: pack
+        run: |
+          npm run -s corpus:export -- --out "$RUNNER_TEMP/site" --version-only | tee version.txt
+          tag="corpus-site-$(cat version.txt)"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Already published: $tag"; exit 0; fi
+          npm run -s corpus:export -- --out "$RUNNER_TEMP/site"
+          npm run -s corpus:export -- --out "$RUNNER_TEMP/site" --finish
+          bash scripts/corpus/serving/pack-site.sh "$RUNNER_TEMP/site" "$RUNNER_TEMP/pack"
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest=false --title "Library files $(cat version.txt)" --notes "Static puzzle and evaluation files for the website. Source: Lichess open database, CC0." "$RUNNER_TEMP"/pack/*
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    uses: ./.github/workflows/site-preview.yml
