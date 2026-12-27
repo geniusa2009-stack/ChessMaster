@@ -1,0 +1,17 @@
+[package]
+name = "corpus-builder"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+cozy-chess = "0.3"
+crossbeam-channel = "0.5"
+flate2 = "1"
+sha2 = "0.10"
+zstd = "0.13"
+
+[profile.release]
+debug = false
+lto = true
+codegen-units = 4

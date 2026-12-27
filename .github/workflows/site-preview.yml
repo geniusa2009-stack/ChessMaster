@@ -1,12 +1,13 @@
-# Publishes the original website (root index.html) with the puzzle library as a free GitHub Pages preview.
-# The library files come from the newest "corpus-site-*" release of this repository, so nothing depends on anyone's computer.
+# Publishes the original website (root index.html) with the library as a free GitHub Pages site.
+# The library parts come from this repository's releases, so nothing depends on anyone's computer.
+# After publishing, the live address is tested; if that fails the version that was online before is put back.
 name: Website preview
 on:
   workflow_dispatch:
   workflow_call:
   push:
     branches: [claude/corpus-integration]
-    paths: [index.html, corpus-client.js, og-image.png, .github/workflows/site-preview.yml]
+    paths: [index.html, corpus-client.js, og-image.png, .github/workflows/site-preview.yml, .github/actions/publish-site/**, .github/rollback-drill]
 concurrency:
   group: site-preview
   cancel-in-progress: false
@@ -17,30 +18,44 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+    timeout-minutes: 40
+    environment: { name: github-pages, url: "${{ steps.site.outputs.url }}" }
+    outputs:
+      before: ${{ steps.before.outputs.before }}
+      url: ${{ steps.site.outputs.url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch and verify the library files
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - id: before
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          tag=$(gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt,isDraft --jq '[.[]|select((.isDraft|not) and (.tagName|startswith("corpus-site-")))]|sort_by(.createdAt)|last|.tagName // ""')
-          test -n "$tag" || { echo "::error::No corpus-site release found"; exit 1; }
-          mkdir -p site pack && gh release download "$tag" -R "$GITHUB_REPOSITORY" -D pack
-          (cd pack && sha256sum -c SHA256SUMS)
-          cat pack/corpus-site.tar.* | tar -x -C site
-          cp index.html corpus-client.js og-image.png site/
-          node -e '
-            const fs = require("fs"), m = JSON.parse(fs.readFileSync("site/corpus/manifest.json")), d = "site/corpus/" + m.version;
-            const n = m.chunks.reduce((s, c) => s + c[2], 0), files = fs.readdirSync(d + "/p").length;
-            if (n !== m.puzzles.total || files !== m.chunks.length) throw new Error("Incomplete library");
-            console.log(n + " puzzles in " + files + " files; " + (m.evaluations ? m.evaluations.positions : 0) + " evaluations");'
-          test "$(du -sm site | cut -f1)" -lt 950 || { echo "::error::The site is larger than GitHub Pages allows (1 GB)"; exit 1; }
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
-      - id: pages
-        uses: actions/deploy-pages@v4
+          url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url); b=$(curl -fsS "${url%/}/corpus/deployed.json" || true)
+          echo "$b" | jq -e .commit > /dev/null 2>&1 && echo "before=$(echo "$b" | jq -c .)" >> "$GITHUB_OUTPUT" || echo "before=" >> "$GITHUB_OUTPUT"
+      - id: site
+        uses: ./.github/actions/publish-site
+        with: { token: "${{ github.token }}" }
+  smoke:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the live address
+        env: { URL: "${{ needs.publish.outputs.url }}" }
+        run: |
+          for i in $(seq 40); do [ "$(curl -fsS "${URL%/}/corpus/deployed.json" | jq -r .commit)" = "$(git rev-parse HEAD)" ] && break; sleep 6; done
+          curl -fsS "$URL" | cmp - index.html
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/chess" chess.js@1.4.0
+          CHESS_JS="$RUNNER_TEMP/chess" node corpus-builder/verify.mjs "${URL%/}/corpus/"
+          if [ "$(cat .github/rollback-drill 2>/dev/null)" = "fail" ]; then echo "::error::Rollback drill: this version is rejected on purpose"; exit 1; fi
+  rollback:
+    needs: [publish, smoke]
+    if: ${{ failure() && needs.publish.result == 'success' && needs.publish.outputs.before != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: { name: github-pages, url: "${{ steps.site.outputs.url }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ fromJSON(needs.publish.outputs.before).commit }}" }
+      - id: site
+        uses: ./.github/actions/publish-site
+        with: { token: "${{ github.token }}", tags: "${{ fromJSON(needs.publish.outputs.before).tags }}", artifact: github-pages-previous }

@@ -1,0 +1,23 @@
+{
+ "format": "a1",
+ "games": {
+  "url": "https://database.lichess.org/standard/lichess_db_standard_rated_{}.pgn.zst",
+  "sums": "https://database.lichess.org/standard/sha256sums.txt",
+  "archived": {
+   "month": "2026-10",
+   "sha256": "043906ebfade1bfeb7c00087590fac505370936c028525e4722e2dbd4986ae86",
+   "bytes": 30982323881,
+   "release": "raw-lichess-games-r2"
+  },
+  "follow_newest": false
+ },
+ "evals": {
+  "url": "https://database.lichess.org/lichess_db_eval.jsonl.zst",
+  "archived": {
+   "sha256": "55d6c50ce86a6a45bb65e1938763fbb0270bd9b099c46872f6522a521078233a",
+   "bytes": 22553228074,
+   "release": "raw-lichess-eval-r2"
+  }
+ },
+ "pin": []
+}
