@@ -25,34 +25,26 @@ jobs:
       plan: ${{ steps.plan.outputs.plan }}
     steps:
       - uses: actions/checkout@v4
-      - run: cd corpus-builder && cargo test --release
+      - run: cd corpus-builder && cargo test --release && python3 test_source.py
       - id: plan
         run: python3 -I corpus-builder/parts.py plan | tee plan.json; echo "plan=$(cat plan.json)" >> "$GITHUB_OUTPUT"
   games:
     needs: plan
     if: fromJSON(needs.plan.outputs.plan).months[0] != null
     strategy:
+      fail-fast: false
       matrix:
         part: ${{ fromJSON(needs.plan.outputs.plan).months }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 340
-    steps:
-      - uses: actions/checkout@v4
-      - name: Read and check every game
-        env:
-          EXPECT_SHA256: ${{ matrix.part.sha256 }}
-          URL: ${{ matrix.part.url }}
-          MONTH: ${{ matrix.part.month }}
-        run: |
-          set -o pipefail; set -a; . corpus-builder/limits.env; set +a
-          (cd corpus-builder && cargo build --release); free -g; df -h / /mnt; sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
-          v="g$(echo "$MONTH" | cut -c3-4,6-7)-${EXPECT_SHA256:0:8}"; echo "v=$v" >> "$GITHUB_ENV"
-          python3 -I corpus-builder/fetch.py "$URL" | corpus-builder/target/release/corpus-builder games /mnt/work "$RUNNER_TEMP/$v"
-          du -sh "$RUNNER_TEMP/$v"/*; zstd -T0 -10 /mnt/work/explorer.keys /mnt/work/library.keys
-      - run: bash corpus-builder/publish-part.sh "${{ matrix.part.tag }}" "$RUNNER_TEMP/$v" "Games and opening statistics ${{ matrix.part.month }}" /mnt/work/explorer.keys.zst /mnt/work/library.keys.zst
+    uses: ./.github/workflows/corpus-source.yml
+    with: { part: "${{ toJSON(matrix.part) }}", games: true }
+  evaluation-file:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).build_evals
+    uses: ./.github/workflows/corpus-source.yml
+    with: { part: "${{ toJSON(fromJSON(needs.plan.outputs.plan).evals) }}", games: false }
   evaluations:
-    needs: [plan, games]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.games.result == 'success' || needs.games.result == 'skipped') && fromJSON(needs.plan.outputs.plan).build_evals }}
+    needs: [plan, games, evaluation-file]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.evaluation-file.result == 'success' && (needs.games.result == 'success' || needs.games.result == 'skipped') && fromJSON(needs.plan.outputs.plan).build_evals }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
@@ -66,9 +58,10 @@ jobs:
           for t in $(jq -r '.keys[]' <<< "$PART"); do i=$((i+1)); mkdir k$i; gh release download "$t" -R "$GITHUB_REPOSITORY" -D k$i --pattern '*.keys.zst' --pattern SHA256SUMS; (cd k$i && grep keys SHA256SUMS | sha256sum -c && zstd -dq --rm *.zst); for n in explorer library; do mv k$i/$n.keys keys/$n.keys.$i; done; done
           s=$(jq -r .sha256 <<< "$PART"); [ -z "$s" ] || export EXPECT_SHA256=$s
           v=$(jq -r .v <<< "$PART"); echo "v=$v" >> "$GITHUB_ENV"; free -g
-          python3 -I corpus-builder/fetch.py "$(jq -r .url <<< "$PART")" | corpus-builder/target/release/corpus-builder evals keys "$RUNNER_TEMP/$v"
+          python3 -I corpus-builder/source.py cat "$(jq -r .key <<< "$PART")" "$(jq -r .size <<< "$PART")" | corpus-builder/target/release/corpus-builder evals keys "$RUNNER_TEMP/$v"
           du -sh "$RUNNER_TEMP/$v"/*
       - run: bash corpus-builder/publish-part.sh "$(jq -r .tag <<< "$PART")" "$RUNNER_TEMP/$v" "Position evaluations $v"
+      - run: python3 -I corpus-builder/source.py drop "$(jq -r .key <<< "$PART")"
   publish:
     needs: [plan, games, evaluations]
     if: ${{ !cancelled() && !failure() && (needs.games.result == 'success' || needs.evaluations.result == 'success') }}

@@ -9,7 +9,7 @@
    "bytes": 30982323881,
    "release": "raw-lichess-games-r2"
   },
-  "follow_newest": false
+  "follow_newest": true
  },
  "evals": {
   "url": "https://database.lichess.org/lichess_db_eval.jsonl.zst",
