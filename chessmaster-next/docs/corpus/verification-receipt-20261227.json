@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T05:21:35.072193+00:00",
+  "generated_at": "2026-12-27T08:18:22.186469+00:00",
   "status": "DATA AVAILABLE ON GITHUB",
   "catalog": {
     "releases": 27,
@@ -19,7 +19,7 @@
       "sha256": "55d6c50ce86a6a45bb65e1938763fbb0270bd9b099c46872f6522a521078233a",
       "official_sha256_listing": "https://database.lichess.org/sha256sums.txt",
       "matches_official_sha256": true,
-      "restreamed_from_github": false,
+      "restreamed_from_github": true,
       "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-eval-r2",
       "manifest": "lichess-eval-chunks.json",
       "manifest_sha256": "7e095ab702a57d326f5d262ba671e1c0074cc7733f1b3334313847970156959e",
@@ -42,7 +42,15 @@
       "rights": "CC0-1.0"
     }
   ],
-  "eval_github_restream": null,
+  "eval_github_restream": {
+    "source_id": "lichess-eval",
+    "bytes": 22553228074,
+    "chunks": 85,
+    "sha256": "55d6c50ce86a6a45bb65e1938763fbb0270bd9b099c46872f6522a521078233a",
+    "manifest_sha256": "7e095ab702a57d326f5d262ba671e1c0074cc7733f1b3334313847970156959e",
+    "matches_manifest": true,
+    "verified_at": "2026-12-27T07:25:49.940282+00:00"
+  },
   "tests": {
     "publication": 16,
     "transfer_safety": 3,

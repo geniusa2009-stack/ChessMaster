@@ -17,7 +17,7 @@ Machine-readable: [`github-corpus-catalog.json`](github-corpus-catalog.json), [`
 - Bytes: 22,553,228,074 in 85 parts
 - SHA-256: `55d6c50ce86a6a45bb65e1938763fbb0270bd9b099c46872f6522a521078233a`
 - Official value: matches [https://database.lichess.org/sha256sums.txt](https://database.lichess.org/sha256sums.txt)
-- Whole object: hashed from the source byte stream during transfer, with every uploaded part matching by GitHub digest (a GitHub re-stream was still running when this was written)
+- Whole object: streamed back from GitHub and re-hashed
 - Manifest `lichess-eval-chunks.json` SHA-256: `7e095ab702a57d326f5d262ba671e1c0074cc7733f1b3334313847970156959e`
 ### lichess_db_standard_rated_2026-10.pgn.zst
 
