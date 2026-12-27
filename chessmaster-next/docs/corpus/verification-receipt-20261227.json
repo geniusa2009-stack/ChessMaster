@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-12-27T05:21:35.072193+00:00",
+  "status": "DATA AVAILABLE ON GITHUB",
+  "catalog": {
+    "releases": 27,
+    "data_assets": 1397,
+    "verified_data_bytes": 59601227669,
+    "total_release_assets_including_metadata": 1433,
+    "pending_releases": 0
+  },
+  "archives": [
+    {
+      "source_id": "lichess-eval",
+      "file": "lichess_db_eval.jsonl.zst",
+      "source_url": "https://database.lichess.org/lichess_db_eval.jsonl.zst",
+      "bytes": 22553228074,
+      "chunks": 85,
+      "chunk_size": 268435456,
+      "sha256": "55d6c50ce86a6a45bb65e1938763fbb0270bd9b099c46872f6522a521078233a",
+      "official_sha256_listing": "https://database.lichess.org/sha256sums.txt",
+      "matches_official_sha256": true,
+      "restreamed_from_github": false,
+      "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-eval-r2",
+      "manifest": "lichess-eval-chunks.json",
+      "manifest_sha256": "7e095ab702a57d326f5d262ba671e1c0074cc7733f1b3334313847970156959e",
+      "rights": "CC0-1.0"
+    },
+    {
+      "source_id": "lichess-games",
+      "file": "lichess_db_standard_rated_2026-10.pgn.zst",
+      "source_url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-10.pgn.zst",
+      "bytes": 30982323881,
+      "chunks": 116,
+      "chunk_size": 268435456,
+      "sha256": "043906ebfade1bfeb7c00087590fac505370936c028525e4722e2dbd4986ae86",
+      "official_sha256_listing": "https://database.lichess.org/standard/sha256sums.txt",
+      "matches_official_sha256": true,
+      "restreamed_from_github": true,
+      "release_url": "https://github.com/geniusa2009-stack/ChessMaster-Raw-Archives/releases/tag/raw-lichess-games-r2",
+      "manifest": "lichess-games-chunks.json",
+      "manifest_sha256": "f35106b8001cc3e2994fababb405e73585da29816336e1478829a5ab9e6007c7",
+      "rights": "CC0-1.0"
+    }
+  ],
+  "eval_github_restream": null,
+  "tests": {
+    "publication": 16,
+    "transfer_safety": 3,
+    "corpus_with_private_and_loopback_fixtures": 64,
+    "passed": 83,
+    "failed": 0,
+    "skipped": 0
+  },
+  "tests_source": "verification-receipt-20261226.json (transfer and verification code unchanged since that run)",
+  "peak_temporary_disk": {
+    "peak_buffer_bytes": 271581504,
+    "minimum_free_bytes": 10273873920
+  }
+}

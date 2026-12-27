@@ -1,5 +1,7 @@
 # Global corpus tools
 
+> **GitHub publication:** see [PUBLICATION.md](PUBLICATION.md) for what is downloadable now, with checksums and integration steps. The text below records the earlier local acquisition run.
+
 This collection is isolated from the production application. All content is marked
 `RIGHTS_REVIEW_PENDING`. Rights review is `DEFERRED_TO_PROJECT_OWNER`.
 There is no production activation or migration in this change.
