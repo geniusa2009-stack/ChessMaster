@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   workflow_call:
   push:
-    branches: [claude/corpus-integration]
+    branches: [main]
     paths: [index.html, corpus-client.js, og-image.png, .github/workflows/site-preview.yml, .github/actions/publish-site/**, .github/rollback-drill]
 concurrency:
   group: site-preview
@@ -17,10 +17,12 @@ permissions:
   id-token: write
 jobs:
   publish:
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: { name: github-pages, url: "${{ steps.site.outputs.url }}" }
     outputs:
+      tags: ${{ steps.site.outputs.tags }}
       before: ${{ steps.before.outputs.before }}
       url: ${{ steps.site.outputs.url }}
     steps:
@@ -28,8 +30,9 @@ jobs:
       - id: before
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url); b=$(curl -fsS "${url%/}/corpus/deployed.json" || true)
-          echo "$b" | jq -e .commit > /dev/null 2>&1 && echo "before=$(echo "$b" | jq -c .)" >> "$GITHUB_OUTPUT" || echo "before=" >> "$GITHUB_OUTPUT"
+          url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url); b=$(curl -fsS --retry 3 "${url%/}/corpus/deployed.json?previous=$GITHUB_RUN_ID")
+          jq -e '(.commit|test("^[a-f0-9]{40}$")) and (.tags|test("^corpus-[a-zA-Z0-9 -]+$"))' <<< "$b"
+          echo "before=$(jq -c . <<< "$b")" >> "$GITHUB_OUTPUT"
       - id: site
         uses: ./.github/actions/publish-site
         with: { token: "${{ github.token }}" }
@@ -40,10 +43,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Test the live address
-        env: { URL: "${{ needs.publish.outputs.url }}" }
+        env: { URL: "${{ needs.publish.outputs.url }}", TAGS: "${{ needs.publish.outputs.tags }}" }
         run: |
-          for i in $(seq 40); do [ "$(curl -fsS "${URL%/}/corpus/deployed.json" | jq -r .commit)" = "$(git rev-parse HEAD)" ] && break; sleep 6; done
-          curl -fsS "$URL" | cmp - index.html
+          set -o pipefail
+          for i in $(seq 40); do
+            if curl -fsS "${URL%/}/corpus/deployed.json?run=$GITHUB_RUN_ID-$i" | jq -e --arg c "$GITHUB_SHA" --arg t "$TAGS" '.commit==$c and .tags==$t'; then break; fi
+            [ "$i" -lt 40 ] || exit 1
+            sleep 6
+          done
+          curl -fsS "$URL?run=$GITHUB_RUN_ID" | cmp - index.html
           npm install --silent --no-save --prefix "$RUNNER_TEMP/chess" chess.js@1.4.0
           CHESS_JS="$RUNNER_TEMP/chess" node corpus-builder/verify.mjs "${URL%/}/corpus/"
           if [ "$(cat .github/rollback-drill 2>/dev/null)" = "fail" ]; then echo "::error::Rollback drill: this version is rejected on purpose"; exit 1; fi

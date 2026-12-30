@@ -4,10 +4,10 @@ on:
   schedule:
     - cron: "43 3 * * 1"
   push:
-    branches: [claude/corpus-integration, main]
+    branches: [main]
     paths: [.github/workflows/corpus-site-data.yml, chessmaster-next/scripts/corpus/serving/public-puzzles.ts]
 concurrency:
-  group: corpus-updates
+  group: corpus-puzzle-updates
   cancel-in-progress: false
 permissions:
   contents: read
@@ -55,7 +55,8 @@ jobs:
           curl --fail --retry 4 --continue-at - --max-filesize "$(jq -r .size <<< "$PLAN")" -H "If-Match: $(jq -r .etag <<< "$PLAN")" "$(jq -r .url <<< "$PLAN")" -o puzzles.zst
           test "$(stat -c%s puzzles.zst)" = "$(jq -r .size <<< "$PLAN")"
           echo "$SHA  puzzles.zst" | sha256sum -c
-          npm ci --ignore-scripts --no-audit
+          npm ci --prefix scripts/corpus/serving/runtime --ignore-scripts --no-audit
+          mv scripts/corpus/serving/runtime/node_modules scripts/corpus/serving/
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f scripts/dev/supabase-shim.sql
           for f in supabase/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -1 -f "$f"; done
           zstd -dc puzzles.zst | /usr/bin/time -v node --max-old-space-size=8192 --experimental-strip-types scripts/corpus/serving/public-puzzles.ts

@@ -6,6 +6,9 @@ on:
     inputs:
       part: { type: string, required: true }
       games: { type: boolean, required: true }
+concurrency:
+  group: source-${{ fromJSON(inputs.part).key }}
+  cancel-in-progress: false
 permissions:
   contents: write
 env:
@@ -21,6 +24,9 @@ jobs:
     outputs: { done: "${{ steps.s.outputs.done }}" }
     steps:
       - uses: actions/checkout@v4
+      - name: Require an official digest
+        env: { SHA: "${{ fromJSON(inputs.part).sha256 }}" }
+        run: '[[ "$SHA" =~ ^[0-9a-f]{64}$ ]]'
       - if: inputs.games
         run: sudo apt-get -qq update && sudo apt-get -qq install -y aria2 > /dev/null && echo TORRENT=1 >> "$GITHUB_ENV"
       - id: s
