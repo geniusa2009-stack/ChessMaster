@@ -68,6 +68,7 @@ jobs:
           tag=$(jq -r .tag <<< "$PLAN")
           gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "Lichess puzzles ${SHA:0:12}" --notes "CC0 https://database.lichess.org/#puzzles SHA256 $SHA" "$RUNNER_TEMP"/pack/*
   publish:
-    needs: build
+    needs: [check, build]
+    if: ${{ !cancelled() && !failure() && needs.check.result == 'success' && fromJSON(needs.check.outputs.plan).publish }}
     permissions: { contents: read, pages: write, id-token: write }
     uses: ./.github/workflows/site-preview.yml

@@ -3,7 +3,7 @@
 parts.py plan    -> JSON for the workflow: months to build, whether evaluations must be built
 parts.py choose  -> the release tags that make up the website
 Lichess is the public source; the archived month and evaluation file are pinned by the SHA-256 of the private archive."""
-import hashlib, json, os, re, subprocess, sys, urllib.request, email.utils
+import hashlib, json, os, re, subprocess, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); CFG = json.load(open(HERE + "/sources.json")); REPO = os.environ.get("GITHUB_REPOSITORY", "geniusa2009-stack/ChessMaster"); F = CFG["format"]
 def releases():
     out = subprocess.check_output(["gh", "api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"], text=True)
@@ -60,34 +60,41 @@ def evals(ms):
     return dict(e, tag=tag, keys=keys, v='e'+identity[:16])
 
 
+def deployed():
+    with ask('https://geniusa2009-stack.github.io/ChessMaster/corpus/deployed.json') as res:
+        return json.load(res)['tags'].split()
+
+
 def plan():
     have, ms = releases(), months()
-    active = ms[-2:]
+    active = ms[-3:]
     e = evals(active)
     todo = []
-    for m in active[::-1]+ms[:-2]:
+    for m in active[::-1]+ms[:-3]:
         if m['tag'] in have: continue
         h = head(m['url'])
         if not h['etag'] or not 0 < h['size'] <= 50_000_000_000:
             raise ValueError('Invalid game source metadata')
         todo.append(dict(m, **h, key='games-'+m['month']+'-'+m['sha256'][:16]))
-        if len(todo) == 2: break
+        if len(todo) == 3: break
     return dict(months=todo, evals=e, build_evals=e['tag'] not in have,
+                publish=not set(e['keys']+[e['tag']]).issubset(deployed()),
                 active=e['keys'], archive=[m['tag'] for m in ms])
 
 
-def puzzles():
+def puzzles(live=None):
     p = snapshot('puzzles')
     tag = 'corpus-site-'+F+'-'+p['sha256']
     if p['sha256'] == CFG['puzzles']['legacy']: tag = 'corpus-site-v27a504ad29'
-    return dict(p, tag=tag, build=tag not in releases())
+    return dict(p, tag=tag, build=tag not in releases(),
+                publish=tag not in (deployed() if live is None else live))
 
 
 def choose():
     if CFG['pin']: return CFG['pin']
     have = releases()
     # Never pair an incomplete month with an unrelated evaluation index.
-    active = months()[-2:]
+    active = months()[-3:]
     tags = [m['tag'] for m in active]+[evals(active)['tag']]
     if not set(tags).issubset(have): raise ValueError('Incomplete release set')
     return [next(t for t in have if t.startswith('corpus-site-'))]+tags
