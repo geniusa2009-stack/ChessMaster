@@ -1,7 +1,6 @@
 "use client";
 import { useT } from "@/i18n/I18nProvider";
 import { useCallback, useEffect, useState } from "react";
-import { StatsCard } from "@/features/corpus/client/StatsCard";
 import { fetchProgression, claimQuest, buyPerk, syncAchievements, type Progression } from "@/features/rpg/services/api";
 
 export function ProgressClient() {
@@ -40,8 +39,6 @@ export function ProgressClient() {
           {data.xp} XP total · {data.xpIntoLevel}/{data.xpForNextLevel} to next level · puzzle streak {data.streak} (best {data.bestStreak})
         </div>
       </section>
-
-      <StatsCard />
 
       <section className="cm-panel" style={{ padding: 20 }}>
         <h2 style={{ marginTop: 0, color: "var(--green-glow)" }}>{t("rpg.dailyQuests")}</h2>

@@ -22,8 +22,7 @@ export interface PuzzleUiState {
   solvedReward: { xpAwarded: number; streak: number; alreadySolved: boolean; newCertificates?: string[] } | null;
 }
 
-// `initialId` opens a specific puzzle (training links use /puzzles?id=N).
-export function usePuzzle(initialId?: number) {
+export function usePuzzle() {
   const listRef = useRef<PuzzleListItem[]>([]);
   const idxRef = useRef(0);
   const gameRef = useRef<ChessGame>(new ChessGame());
@@ -60,9 +59,8 @@ export function usePuzzle(initialId?: number) {
     // start at the first unsolved puzzle, else the first
     const firstUnsolved = res.puzzles.findIndex((p) => !p.solved);
     setState((s) => ({ ...s, loading: false, stats: res.stats }));
-    const asked = initialId ? res.puzzles.findIndex((p) => p.id === initialId) : -1;
-    loadIndex(asked >= 0 ? asked : firstUnsolved >= 0 ? firstUnsolved : 0);
-  }, [loadIndex, initialId]);
+    loadIndex(firstUnsolved >= 0 ? firstUnsolved : 0);
+  }, [loadIndex]);
 
   useEffect(() => { void reload(); }, [reload]);
 

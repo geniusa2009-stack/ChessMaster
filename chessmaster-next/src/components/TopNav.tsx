@@ -12,8 +12,6 @@ export function TopNav() {
     ["/puzzles", t("nav.puzzles")],
     ["/training", t("nav.training")],
     ["/openings", t("nav.openings")],
-    ["/analysis", t("nav.analysis")],
-    ["/library", t("nav.library")],
     ["/progress", t("nav.progress")],
     ["/leaderboard", t("nav.leaderboard")],
     ["/certificates", t("nav.certificates")],
@@ -23,7 +21,7 @@ export function TopNav() {
   return (
     <nav aria-label="Primary" style={{ display: "flex", alignItems: "center", gap: 14, padding: "10px 20px", borderBottom: "1px solid var(--line)", flexWrap: "wrap" }}>
       <Link href="/" style={{ fontWeight: 900, color: "var(--green-glow)", textDecoration: "none" }}>♞ ChessMaster</Link>
-      <div className="cm-nav-links">
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", flex: 1 }}>
         {links.map(([href, label]) => (
           <Link key={href} href={href} style={{ color: "var(--off-white)", textDecoration: "none", fontSize: 14 }}>{label}</Link>
         ))}
