@@ -46,12 +46,7 @@ jobs:
         env: { URL: "${{ needs.publish.outputs.url }}", TAGS: "${{ needs.publish.outputs.tags }}" }
         run: |
           set -o pipefail
-          for i in $(seq 40); do
-            if curl -fsS "${URL%/}/corpus/deployed.json?run=$GITHUB_RUN_ID-$i" | jq -e --arg c "$GITHUB_SHA" --arg t "$TAGS" '.commit==$c and .tags==$t'; then break; fi
-            [ "$i" -lt 40 ] || exit 1
-            sleep 6
-          done
-          curl -fsS "$URL?run=$GITHUB_RUN_ID" | cmp - index.html
+          python3 .github/checks/deployment.py "$URL" "$GITHUB_SHA" "$TAGS" | tee -a "$GITHUB_STEP_SUMMARY"
           npm install --silent --no-save --prefix "$RUNNER_TEMP/chess" chess.js@1.4.0
           CHESS_JS="$RUNNER_TEMP/chess" node corpus-builder/verify.mjs "${URL%/}/corpus/"
           if [ "$(cat .github/rollback-drill 2>/dev/null)" = "fail" ]; then echo "::error::Rollback drill: this version is rejected on purpose"; exit 1; fi
@@ -63,7 +58,16 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.site.outputs.url }}" }
     steps:
       - uses: actions/checkout@v4
+      - run: cp .github/checks/deployment.py "$RUNNER_TEMP/verify-restored.py"
+      - uses: actions/checkout@v4
         with: { ref: "${{ fromJSON(needs.publish.outputs.before).commit }}" }
       - id: site
         uses: ./.github/actions/publish-site
         with: { token: "${{ github.token }}", tags: "${{ fromJSON(needs.publish.outputs.before).tags }}", artifact: github-pages-previous }
+      - name: Confirm restored version at the public URL
+        env:
+          URL: ${{ steps.site.outputs.url }}
+          PREVIOUS: ${{ needs.publish.outputs.before }}
+        shell: bash
+        run: |
+          python3 "$RUNNER_TEMP/verify-restored.py" "$URL" "$(jq -r .commit <<< "$PREVIOUS")" "$(jq -r .tags <<< "$PREVIOUS")" | tee -a "$GITHUB_STEP_SUMMARY"

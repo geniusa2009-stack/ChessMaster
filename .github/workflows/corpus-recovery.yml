@@ -1,0 +1,22 @@
+name: Library recovery checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/corpus-integration, main]
+    paths: [.github/checks/**, .github/workflows/corpus-recovery.yml, .github/workflows/site-preview.yml]
+permissions:
+  contents: read
+concurrency:
+  group: library-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  recovery:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: python3 .github/checks/test_deployment.py
+      - run: python3 corpus-builder/test_parts.py
+      - run: python3 corpus-builder/test_source.py
