@@ -33,7 +33,7 @@ def download(url, size, etag, at, count, path):
         while got < count:
             try:
                 with urllib.request.urlopen(urllib.request.Request(url, headers={**UA, "Range": f"bytes={at + got}-{end}"}), timeout=60) as r:
-                    if r.status != 206 or r.headers.get("ETag", "") != etag or r.headers["Content-Range"].split("/")[1] != str(size): raise SystemExit("The source changed while it was being read")
+                    if r.status != 206 or r.headers.get("ETag", "") != etag or r.headers["Content-Range"] != f"bytes {at + got}-{at + count - 1}/{size}": raise SystemExit("The source changed while it was being read")
                     while chunk := r.read(1 << 20): f.write(chunk); got += len(chunk); fails = 0
                 if got < count: raise OSError("connection closed early")
             except OSError as e:

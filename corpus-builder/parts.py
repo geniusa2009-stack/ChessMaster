@@ -6,28 +6,94 @@ Lichess is the public source; the archived month and evaluation file are pinned 
 import hashlib, json, os, re, subprocess, sys, urllib.request, email.utils
 HERE = os.path.dirname(os.path.abspath(__file__)); CFG = json.load(open(HERE + "/sources.json")); REPO = os.environ.get("GITHUB_REPOSITORY", "geniusa2009-stack/ChessMaster"); F = CFG["format"]
 def releases():
-    out = subprocess.run(["gh", "release", "list", "-R", REPO, "--limit", "200", "--json", "tagName,isDraft,createdAt"], check=True, capture_output=True, text=True).stdout
-    return [r["tagName"] for r in sorted(json.loads(out), key=lambda r: r["createdAt"], reverse=True) if not r["isDraft"]]  # drafts are unfinished uploads
+    out = subprocess.check_output(["gh", "api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"], text=True)
+    rows = [r for page in json.loads(out) for r in page if not r["draft"] and not r["prerelease"]]
+    return [r["tag_name"] for r in sorted(rows, key=lambda r: r["published_at"], reverse=True)]
 def ask(url, method="GET"): return urllib.request.urlopen(urllib.request.Request(url, method=method, headers={"User-Agent": "corpus-builder"}), timeout=60)
 def head(url):
     with ask(url, "HEAD") as r: return {"url": url, "size": int(r.headers["Content-Length"]), "etag": r.headers.get("ETag", "")}
+def digest(text, name):
+    matches = re.findall(r'^([0-9a-f]{64})[ \t]+\*?' + re.escape(name) + r'[ \t]*$', text, re.M)
+    if len(matches) != 1:
+        raise ValueError('Missing or ambiguous official SHA-256 for ' + name)
+    return matches[0]
+
+
+def snapshot(kind):
+    url = CFG[kind]['url']
+    meta = head(url)
+    sha = digest(ask(CFG['sums']).read().decode(), url.split('/')[-1])
+    limit = 600_000_000 if kind == 'puzzles' else 40_000_000_000
+    if not 0 < meta['size'] <= limit or not re.fullmatch(r'"[A-Za-z0-9._:-]+"', meta['etag']):
+        raise ValueError('Unexpected size or missing strong ETag')
+    return dict(meta, sha256=sha, key=kind+'-'+sha[:16]+'-'+hashlib.sha256(meta['etag'].encode()).hexdigest()[:12])
+
+
 def months():
-    sums = {m.group(2): m.group(1) for m in re.finditer(r"([0-9a-f]{64})\s+lichess_db_standard_rated_(\d{4}-\d{2})\.pgn\.zst", ask(CFG["games"]["sums"]).read().decode())}
-    base = CFG["games"]["archived"]
-    if sums.get(base["month"]) != base["sha256"]: raise SystemExit("The public checksum of the archived month no longer matches the archive")
-    newest = max(sums); return [{"month": m, "sha256": sums[m], "tag": f"corpus-games-{m}-{F}", "url": CFG["games"]["url"].format(m)} for m in dict.fromkeys([base["month"], newest] if CFG["games"]["follow_newest"] else [base["month"]])]
+    cfg = CFG['games']
+    text = ask(cfg['sums']).read().decode()
+    start = cfg['archived']['month']
+    names = sorted(set(re.findall(r'lichess_db_standard_rated_(\d{4}-\d{2})\.pgn\.zst', text)))
+    if not set(cfg['known']).issubset(names):
+        raise ValueError('Incomplete monthly checksum list')
+    result = []
+    for month in names:
+        if month < start: continue
+        url = cfg['url'].format(month)
+        sha = digest(text, url.split('/')[-1])
+        tag = f'corpus-games-{month}-{F}'
+        if cfg['known'].get(month) != sha: tag += '-' + sha
+        result.append(dict(month=month, sha256=sha, tag=tag, url=url))
+    return result
+
+
 def evals(ms):
-    with ask(CFG["evals"]["url"], "HEAD") as r: size, day = int(r.headers["Content-Length"]), email.utils.parsedate_to_datetime(r.headers["Last-Modified"]).strftime("%Y%m%d")
-    a = CFG["evals"]["archived"]; return {"tag": f"corpus-evals-{day}-{F}-" + "-".join(m["month"].replace("-", "")[2:] for m in ms), "url": CFG["evals"]["url"], "size": size, "sha256": a["sha256"] if size == a["bytes"] else "", "v": f"e{day[2:]}{F}" + "".join(m["month"][-2:] for m in ms), "keys": [m["tag"] for m in ms]}
+    e = snapshot('evals')
+    a = CFG['evals']['archived']
+    if e['sha256'] == a['sha256'] and e['size'] != a['bytes']:
+        raise ValueError('Archived checksum with inconsistent length')
+    keys = [m['tag'] for m in ms]
+    identity = hashlib.sha256(json.dumps([e['sha256'], keys]).encode()).hexdigest()
+    tag = 'corpus-evals-'+ms[-1]['month'].replace('-', '')+'-'+F+'-'+identity
+    if e['sha256'] == a['sha256'] and keys == ['corpus-games-2026-10-a1','corpus-games-2026-11-a1']:
+        tag = 'corpus-evals-20261202-a1-2610-2611'
+    return dict(e, tag=tag, keys=keys, v='e'+identity[:16])
+
+
 def plan():
-    have, ms = releases(), months(); e = evals(ms); todo = [{**m, **head(m["url"]), "key": f"games-{m['month']}-{m['sha256'][:8]}"} for m in ms if m["tag"] not in have]; e = {**e, **head(e["url"])}; e["key"] = "evals-" + hashlib.sha256((e["etag"] + str(e["size"])).encode()).hexdigest()[:10]
-    return {"months": todo, "evals": e, "build_evals": e["tag"] not in have, "have": [t for t in have if t.startswith("corpus-")]}
+    have, ms = releases(), months()
+    active = ms[-2:]
+    e = evals(active)
+    todo = []
+    for m in active[::-1]+ms[:-2]:
+        if m['tag'] in have: continue
+        h = head(m['url'])
+        if not h['etag'] or not 0 < h['size'] <= 50_000_000_000:
+            raise ValueError('Invalid game source metadata')
+        todo.append(dict(m, **h, key='games-'+m['month']+'-'+m['sha256'][:16]))
+        if len(todo) == 2: break
+    return dict(months=todo, evals=e, build_evals=e['tag'] not in have,
+                active=e['keys'], archive=[m['tag'] for m in ms])
+
+
+def puzzles():
+    p = snapshot('puzzles')
+    tag = 'corpus-site-'+F+'-'+p['sha256']
+    if p['sha256'] == CFG['puzzles']['legacy']: tag = 'corpus-site-v27a504ad29'
+    return dict(p, tag=tag, build=tag not in releases())
+
+
 def choose():
-    have = releases(); pin = CFG["pin"]
-    if pin: return pin
-    site = next(t for t in have if t.startswith("corpus-site-")); games = sorted((t for t in have if t.startswith("corpus-games-") and t.endswith("-" + F)), reverse=True); base = f"corpus-games-{CFG['games']['archived']['month']}-{F}"
-    out = [site] + [t for t in dict.fromkeys(([base] if base in games else []) + games[:1])]; ev = [t for t in have if t.startswith("corpus-evals-") and f"-{F}-" in t]
-    return out + sorted(ev, reverse=True)[:1]
-if __name__ == "__main__":
-    if sys.argv[1] == "plan": print(json.dumps(plan()))
-    elif sys.argv[1] == "choose": print(" ".join(choose()))
+    if CFG['pin']: return CFG['pin']
+    have = releases()
+    # Never pair an incomplete month with an unrelated evaluation index.
+    active = months()[-2:]
+    tags = [m['tag'] for m in active]+[evals(active)['tag']]
+    if not set(tags).issubset(have): raise ValueError('Incomplete release set')
+    return [next(t for t in have if t.startswith('corpus-site-'))]+tags
+
+
+if __name__ == '__main__':
+    mode = sys.argv[1]
+    if mode == 'choose': print(' '.join(choose()))
+    else: print(json.dumps({'plan': plan, 'puzzles': puzzles}[mode]()))
