@@ -36,3 +36,14 @@ test('quota denial does not evict a downloaded block and a later retry bounds th
   assert.equal(data.size,129);
   assert.ok(data.has(base+'manifest.json')&&!data.has(base+'0'));
 });
+test('storage returning after the initial manifest write restores offline lookup',async()=>{
+  const {read,data,cache}=fixture();
+  const put=cache.put;
+  cache.put=async()=>{throw Error('full')};
+  const client=read(manifest);
+  await client.ready();
+  assert.equal(data.size,0);
+  cache.put=put;
+  await client.openings();
+  assert.deepEqual(JSON.parse(data.get(base+'manifest.json')),manifest);
+});

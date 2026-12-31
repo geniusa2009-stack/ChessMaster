@@ -117,7 +117,7 @@
     // Keep the existing cache. Reserve the manifest and cap new shards at
     // 128 x 512 KiB. A failed store must never fail the online read.
     var store = opts.caches ? opts.caches.open('cm-corpus').catch(function () { return null; }) : Promise.resolve(null);
-    var writes = Promise.resolve();
+    var writes = Promise.resolve(), pendingManifest;
     function offline() { return !!(root.navigator && root.navigator.onLine === false); }
     async function paths() {
       const c = await store;
@@ -128,7 +128,14 @@
       if (!c || bytes.byteLength > 524288) return;
       writes = writes.then(async function () {
         const keys = (await paths()).filter(p => p !== 'manifest.json' && base+p !== url);
+        // If the initial metadata write hit quota, retry it before storing
+        // dependent shards. Never overwrite a newer tab's manifest here.
+        if (pendingManifest && url !== base+'manifest.json') {
+          if (!await c.match(base+'manifest.json')) await c.put(base+'manifest.json', new Response(pendingManifest));
+          pendingManifest = null;
+        }
         await c.put(url, new Response(bytes));
+        if (url === base+'manifest.json') pendingManifest = null;
         if (keys.length >= 128 && !url.endsWith("/manifest.json")) {
           const remove = keys.slice(0, keys.length - 127);
           await Promise.all(remove.map(p => c.delete(base+p)));
@@ -166,6 +173,7 @@
         if (!res.ok) throw Error('HTTP ' + res.status + ' ' + path);
         const bytes = await res.arrayBuffer();
         const value = await read(bytes);
+        if (!fixed && bytes.byteLength <= 524288) pendingManifest = bytes;
         await save(c, url, bytes);
         return value;
       } catch (error) {
