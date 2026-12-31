@@ -21,3 +21,9 @@ Assembly checks tar checksums, validates the local reader and enforces a 960,000
 ## Optional private import
 
 Corpus import is manual only and independent of Pages. If needed, create a fine-grained GitHub token under Settings → Developer settings → Personal access tokens → Fine-grained tokens. Choose only the corpus repositories required for the selected domain, with Contents read-only and mandatory metadata access. Use a short expiry. Save as CORPUS_GITHUB_TOKEN in ChessMaster → Settings → Secrets and variables → Actions → New repository secret. Never place it in the client, logs, an issue or a commit. The optional database importer also requires an authorized database. Leave it disabled for the static site.
+
+## Schedule health
+
+Library health runs on Tuesday and Thursday at 12:17 UTC. It checks the production HTML, reader, artwork, manifest totals and the two update histories. Before the first expected run it reports a pending schedule. A scheduled check can re-enable an updater flagged disabled_inactivity, or dispatch a missed run after a six-hour grace period if no equivalent run or ongoing work exists. It respects intentional pauses. Failed checks require investigation. A manual health run verifies without dispatching updates.
+
+The first successful audit each UTC month records the latest measurements and run links in operations/library-health.json on main. Its repository token is scoped to that job. The report path does not trigger a new deployment. This supplies real repository activity within GitHub's 60-day window. Check the report date if monitoring alerts arrive. No scheduled job can recover itself if GitHub disables every schedule. In that case check Actions, enable Library health and both updaters, and verify the last successful runs before manually dispatching a missed update. No private archive credentials are required.

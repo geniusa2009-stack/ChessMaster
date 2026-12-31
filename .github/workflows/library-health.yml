@@ -1,0 +1,63 @@
+name: Library health
+on:
+  schedule:
+    - cron: '17 12 * * 2,4'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/library-health.yml, .github/checks/library_health.py, .github/checks/test_library_health.py]
+permissions: {}
+concurrency:
+  group: library-health-main
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'geniusa2009-stack/ChessMaster' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: write
+      contents: read
+    outputs:
+      report: ${{ steps.month.outputs.report }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: python3 .github/checks/test_library_health.py
+      - name: Verify live site and scheduled runs
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python3 .github/checks/library_health.py
+      - id: month
+        shell: bash
+        run: |
+          file=operations/library-health.json
+          if [ -n "$(git status --porcelain -- "$file")" ]; then
+            echo "report=$(base64 -w0 "$file")" >> "$GITHUB_OUTPUT"
+          fi
+  record:
+    needs: audit
+    if: needs.audit.outputs.report != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - name: Store one verified report per UTC month
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.audit.outputs.report }}
+        run: |
+          file=operations/library-health.json
+          month=$(date -u +%Y-%m)
+          printf '%s' "$REPORT" | base64 -d | jq -e --arg month "$month" '(.checkedUTC|startswith($month)) and (.coverage.puzzles > 0)' >/dev/null
+          args=()
+          if [ -f "$file" ]; then
+            [ "$(jq -r '.checkedUTC[:7]' "$file")" != "$month" ] || exit 0
+            args=(-f "sha=$(git rev-parse "HEAD:$file")")
+          fi
+          gh api --silent -X PUT "repos/$GITHUB_REPOSITORY/contents/$file" -f branch=main \
+            -f "message=Record verified ChessMaster library coverage and scheduler health for $month" \
+            -f "content=$REPORT" "${args[@]}"
