@@ -20,6 +20,7 @@ jobs:
           python3 corpus-builder/test_source.py
           python3 offline/build.py .
           node --check sw.js
+          node --test offline/cache.test.cjs
       - name: Exercise isolated Chrome profile with public data
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.56.1

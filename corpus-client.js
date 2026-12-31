@@ -141,7 +141,8 @@
       async function read(b) {
         if (/\.json$/.test(path)) {
           const obj = JSON.parse(new TextDecoder().decode(b));
-          if (!fixed && (obj.format !== 1 || !obj.version || !Array.isArray(obj.chunks))) throw Error('Invalid manifest');
+          if (!fixed && (obj.format !== 1 || typeof obj.version !== 'string' || !obj.version || !Array.isArray(obj.chunks)
+              || (obj.puzzles && obj.chunks.reduce((n,c)=>n+c[2],0)!==obj.puzzles.total))) throw Error('Invalid manifest');
           return obj;
         }
         const stream = new Response(b).body.pipeThrough(new DecompressionStream('gzip'));

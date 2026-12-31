@@ -30,7 +30,7 @@ async function run(){
     }
     const compare=async version=>{
       for(const width of [1440,390]){
-        await p.setViewportSize({width,height:width===390?844:960});
+        await p.mouse.move(0,0);await p.setViewportSize({width,height:width===390?844:960});
         await p.reload({waitUntil:'domcontentloaded'});await logged();await view('play');
         await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(1700);
         await shot(version+'-'+width);
@@ -105,16 +105,33 @@ async function run(){
     await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update().catch(()=>{});});
     for(let i=0;!s.injected&&i<300;i++)await p.waitForTimeout(100);
     assert.ok(s.injected);
-    await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing && !r.waiting && !!r.active && !(await caches.keys()).some(n=>n.endsWith('interrupted'));},null,{timeout:90000});
-    assert.ok(await p.evaluate(async()=>!(await caches.keys()).some(n=>n.endsWith('interrupted'))));
+    let state;
+    for(let i=0;i<180;i++){
+      state=await p.evaluate(async()=>{
+        const r=await navigator.serviceWorker.getRegistration();
+        return {installing:r.installing?.state,waiting:r.waiting?.state,active:r.active?.state,keys:await caches.keys()};
+      });
+      if(i%20===0)console.log('Worker state',state);
+      if(!state.installing&&!state.waiting&&state.active==='activated'&&!state.keys.some(k=>k.endsWith('interrupted')))break;
+      await p.waitForTimeout(500);
+    }
+    assert.equal(state.waiting,undefined);
+    assert.equal(state.installing,undefined);
+    assert.ok(!state.keys.some(k=>k.endsWith('interrupted')));
     await c.setOffline(true);s.disconnected=true;await p.reload({waitUntil:'domcontentloaded'});await logged();
     console.log('Interrupted installation kept working version');
     s.disconnected=false;s.broken=false;s.changes='upgrade';await c.setOffline(false);
     await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
-    await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,null,{timeout:90000});
+    const until=async check=>{
+      for(let i=0;i<180;i++){if(await p.evaluate(check))return;await p.waitForTimeout(500);}
+      throw Error('Worker transition timed out: '+check);
+    };
+    await until(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
     await p.close();p=await c.newPage();await p.goto(s.url,{waitUntil:'domcontentloaded'});await logged();
-    await p.waitForFunction(async()=>{const n=(await caches.keys()).filter(k=>k.startsWith('cm-shell-'));return n.length===1&&n[0].endsWith('upgrade');});
+    await until(async()=>{const n=(await caches.keys()).filter(k=>k.startsWith('cm-shell-'));return n.length===1&&n[0].endsWith('upgrade');});
     assert.ok(await p.evaluate(id=>JSON.parse(localStorage.cm_cz_state).history.some(h=>h.id===id&&h.ok),first.id));
+    await c.setOffline(true);s.disconnected=true;
+    await p.reload({waitUntil:'domcontentloaded'});await logged();assert.deepEqual(await data(),expected);
     console.log('Upgrade preserved saved results. Public data requests:',s.hits);
     assert.ok(s.hits<100);
   } finally {await c?.close();s.close();}
