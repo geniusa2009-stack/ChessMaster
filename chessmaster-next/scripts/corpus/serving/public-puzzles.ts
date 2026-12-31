@@ -1,10 +1,11 @@
 // Input is the checksum-verified Lichess CSV stream. Use the existing legal
 // move checker, block codec, database schema and static exporter.
 import pg from "pg";
+import { validateSnapshotPuzzle } from "./validated-puzzle.ts";
 import { createInterface } from "node:readline";
 import { createHash } from "node:crypto";
 import { FastBoard } from "../../../src/features/corpus/lib/fastRules.ts";
-import { buildBlocks, checkPuzzle, type Parsed } from "./transform.ts";
+import { buildBlocks, type Parsed } from "./transform.ts";
 
 const sha = process.env.SHA ?? "";
 if (!/^[a-f0-9]{64}$/.test(sha)) throw Error("Missing snapshot identity");
@@ -15,7 +16,7 @@ await db.query(`insert into corpus_datasets
 values (1,$1,'puzzles','Lichess puzzles','https://database.lichess.org/#puzzles','lichess','public',$2,'CC0-1.0','Lichess CC0',1)`, ["lichess-"+sha,sha]);
 const tags:Record<string,number> = Object.create(null);
 const ids = new Set<string>(), tasks = new Set<string>();
-let shard=0, total=0, duplicates=0, tag=0;
+let corrected=0, shard=0, total=0, duplicates=0, tag=0;
 const batch:Parsed[]=[];
 async function flush(){
   for(const b of buildBlocks(batch,tags)){
@@ -33,10 +34,14 @@ for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity}
   ids.add(id);
   const [setup,...solution]=uci.split(" "), board=new FastBoard(fen);
   if(!board.play(setup)) throw Error("Illegal setup "+id);
-  const p=checkPuzzle({source_id:id,original_fen:fen,display_fen:board.placement(),setup_move:setup,solution_lines:[solution],
+  const p=validateSnapshotPuzzle({source_id:id,original_fen:fen,display_fen:board.placement(),setup_move:setup,solution_lines:[solution],
     original_rating:+rating,rating_deviation:+dev,popularity:+pop,themes:themes.split(" "),opening_tags:openings.split(" ").filter(Boolean),
     exact_duplicate:false,original_metadata:{NbPlays:plays}});
   if(!p) throw Error("Rejected puzzle "+id);
+  if (p.themes.length !== themes.split(" ").length) {
+    if (++corrected > 1000) throw Error("Unexpected number of incorrect mate annotations");
+    console.log(JSON.stringify({id, corrected:"removed false mate annotation"}));
+  }
   const task=createHash("sha256").update(fen.split(" ").slice(0,4).join(" ")+" "+uci).digest("base64");
   if(tasks.has(task)){duplicates++;continue}
   tasks.add(task);
@@ -51,4 +56,4 @@ if(batch.length) await flush();
 if(total<6163273) throw Error("Puzzle coverage regression");
 await db.query("update corpus_datasets set archived_records=$1 where id=1",[total]);
 await db.end();
-console.log(JSON.stringify({sha,total,duplicates}));
+console.log(JSON.stringify({sha,total,duplicates,corrected}));
