@@ -37,6 +37,11 @@ class Recovery(unittest.TestCase):
                 check(url, *previous, attempts=1)
             deploy(*candidate)
             check(url, *candidate, attempts=1)
+            (root/'sw.js').write_bytes(b'old')
+            with self.assertRaises(ValueError):
+                check(url, *candidate, attempts=1, assets={'sw.js': b'new'})
+            (root/'sw.js').write_bytes(b'new')
+            check(url, *candidate, attempts=1, assets={'sw.js': b'new'})
 
 
 if __name__ == '__main__':

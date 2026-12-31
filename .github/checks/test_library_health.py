@@ -32,6 +32,15 @@ class Audit(unittest.TestCase):
                 self.assertEqual(h.inspect(self.name,self.now,True)['result'],result or 'in_progress')
                 self.assertEqual(api.call_count,2)
 
+    def test_one_infrastructure_recovery(self):
+        run = dict(event='schedule',created_at='2027-01-04T04:00:00Z',html_url='example',
+                   conclusion='timed_out',status='completed',run_attempt=1)
+        for overrides, count in [({},3), ({'event':'workflow_dispatch'},2),
+                                 ({'run_attempt':2},2), ({'conclusion':'failure'},2)]:
+            with patch.object(h,'api',side_effect=[{'state':'active'},{'workflow_runs':[{**run,**overrides}]},{}]) as api:
+                h.inspect(self.name,self.now,True)
+                self.assertEqual(api.call_count,count)
+
     def test_grace_and_read_only(self):
         for when,repair,result in [(self.now.replace(day=4,hour=5),True,'waiting'),(self.now,False,'missing')]:
             with patch.object(h,'api',side_effect=[{'state':'active'},{'workflow_runs':[]}]) as api:

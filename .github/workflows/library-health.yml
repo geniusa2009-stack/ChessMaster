@@ -24,7 +24,9 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: python3 .github/checks/test_library_health.py
+      # Push checks run before Pages finishes deploying. The deployment has its own smoke gate.
       - name: Verify live site and scheduled runs
+        if: github.event_name != 'push'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python3 .github/checks/library_health.py
       - id: month

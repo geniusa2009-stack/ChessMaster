@@ -114,27 +114,66 @@
 
   function create(opts) {
     var base = opts.base, get = opts.fetch, manifest = null, manifestP = null, failedAt = 0, chunks = new Map(), evals = new Map(), bitsP = {}, cloudOff = 0;
-    /* Files under a version never change, so the browser keeps the last few hundred; the manifest is always asked for first. */
-    var store = opts.caches ? opts.caches.open('cm-corpus').catch(function () { return null; }) : Promise.resolve(null), puts = 0;
-    function trim(c) { return c.keys().then(function (k) { return Promise.all(k.slice(0, Math.max(0, k.length - 260)).map(function (x) { return c.delete(x); })); }); }
-    function load(path, decode) {
-      var url = base + path, fixed = path !== 'manifest.json', kept = false;
-      function network(c) {
-        var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 30000);
-        return get(url, { signal: ctl.signal }).then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + path);
-          return res.arrayBuffer();
-        }).then(function (b) { if (c) { c.put(url, new Response(b.slice(0))).then(function () { return ++puts % 25 ? 0 : trim(c); }).catch(function () {}); } return b; }).finally(function () { clearTimeout(timer); });
+    // Keep the existing cache. Reserve the manifest and cap new shards at
+    // 128 x 512 KiB. A failed store must never fail the online read.
+    var store = opts.caches ? opts.caches.open('cm-corpus').catch(function () { return null; }) : Promise.resolve(null);
+    var writes = Promise.resolve();
+    function offline() { return !!(root.navigator && root.navigator.onLine === false); }
+    async function paths() {
+      const c = await store;
+      if (!c) return [];
+      return (await c.keys()).map(k => typeof k === 'string' ? k : k.url).filter(k => k.startsWith(base)).map(k => k.slice(base.length));
+    }
+    async function save(c, url, bytes) {
+      if (!c || bytes.byteLength > 524288) return;
+      writes = writes.then(async function () {
+        const keys = (await paths()).filter(p => p !== 'manifest.json' && base+p !== url);
+        await c.put(url, new Response(bytes));
+        if (keys.length >= 128 && !url.endsWith("/manifest.json")) {
+          const remove = keys.slice(0, keys.length - 127);
+          await Promise.all(remove.map(p => c.delete(base+p)));
+        }
+      }).catch(function () { /* quota or denied storage: continue online */ });
+      return writes;
+    }
+    async function load(path, decode) {
+      var url = base + path, fixed = path !== 'manifest.json', c = await store;
+      async function read(b) {
+        if (/\.json$/.test(path)) {
+          const obj = JSON.parse(new TextDecoder().decode(b));
+          if (!fixed && (obj.format !== 1 || !obj.version || !Array.isArray(obj.chunks))) throw Error('Invalid manifest');
+          return obj;
+        }
+        const stream = new Response(b).body.pipeThrough(new DecompressionStream('gzip'));
+        const x = new Uint8Array(await new Response(stream).arrayBuffer());
+        return decode ? decode(x) : x;
       }
-      function read(b) {
-        if (/\.json$/.test(path)) return JSON.parse(new TextDecoder().decode(b));
-        return new Response(new Response(b).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function (x) { x = new Uint8Array(x); return decode ? decode(x) : x; });
+      async function saved() {
+        const r = c && await c.match(url).catch(() => null);
+        if (!r) return undefined;
+        try { return await read(await r.arrayBuffer()); }
+        catch (_) { await c.delete(url).catch(() => {}); }
       }
-      return store.then(function (c) {
-        function fromCache() { return c ? c.match(url).then(function (r) { return r ? r.arrayBuffer() : null; }).catch(function () { return null; }) : Promise.resolve(null); }
-        return (fixed ? fromCache().then(function (b) { kept = !!b; return b || network(c); }) : network(c).catch(function (e) { return fromCache().then(function (b) { if (b) return b; throw e; }); }))
-          .then(read).catch(function (e) { /* a damaged stored copy is fetched once more */ return c ? c.delete(url).catch(function () {}).then(function () { if (kept) return network(c).then(read); throw e; }) : Promise.reject(e); });
-      });
+      if (fixed || offline()) {
+        const found = await saved();
+        if (found !== undefined) return found;
+        if (offline()) throw Error('Not downloaded');
+      }
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), fixed ? 30000 : 7000);
+      try {
+        const res = await get(url, { signal: ctl.signal });
+        if (!res.ok) throw Error('HTTP ' + res.status + ' ' + path);
+        const bytes = await res.arrayBuffer();
+        const value = await read(bytes);
+        await save(c, url, bytes);
+        return value;
+      } catch (error) {
+        if (!fixed) {
+          const previous = await saved();
+          if (previous !== undefined) return previous;
+        }
+        throw error;
+      } finally { clearTimeout(timer); }
     }
     function cached(map, key, max, make) { var p = map.get(key); if (p) { map.delete(key); map.set(key, p); return p; } p = make(); map.set(key, p); p.catch(function () { map.delete(key); }); if (map.size > max) map.delete(map.keys().next().value); return p; }
     function ready() {
@@ -165,12 +204,17 @@
               return ok.length ? ok[Math.floor(rand() * ok.length)] : tryNext(left - 1);
             });
           }
+          if (offline() && !q.daily) return paths().then(function (available) {
+            const have = new Set(available);
+            list = list.filter(i => have.has(v('p/'+i+'.bin')));
+            return tryNext(40);
+          });
           return tryNext(40);
         });
       });
     }
     /* The same puzzle for everyone on a given day. */
-    function daily(day) { var s = 7; for (var i = 0; i < day.length; i++) s = (s * 31 + day.charCodeAt(i)) % 2147483647; return pick({ min: 1300, max: 1800, minPopularity: 90, rand: function () { s = (s * 16807) % 2147483647; return s / 2147483647; } }); }
+    function daily(day) { var s = 7; for (var i = 0; i < day.length; i++) s = (s * 31 + day.charCodeAt(i)) % 2147483647; return pick({ min: 1300, max: 1800, minPopularity: 90, daily: true, rand: function () { s = (s * 16807) % 2147483647; return s / 2147483647; } }); }
     function stored(fen) {
       return ready().then(function (m) {
         if (m && m.evals) { var h = hash64(normalizeFen(fen)); return cached(evals, 'v' + (h[0] >>> 20), 24, function () { return load(m.evals.v + '/v/' + (h[0] >>> 20) + '.bin'); }).then(function (b) { return findEval2(b, h[1]); }); }
@@ -183,7 +227,7 @@
     }
     /* Lichess serves the whole evaluation database this archive was made from; used only when the local files lack the position. */
     function cloud(fen) {
-      if (Date.now() < cloudOff) return Promise.resolve(null);
+      if (offline() || Date.now() < cloudOff) return Promise.resolve(null);
       var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 4000);
       return get('https://lichess.org/api/cloud-eval?multiPv=3&fen=' + encodeURIComponent(fen), { signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (res) {
         if (res.status === 404) return null;
@@ -215,6 +259,24 @@
       var who = (q.player || '').trim().toLowerCase();
       return packs().then(function (ps) {
         if (!ps.length) return null;
+        if (offline() && !q.fen) return paths().then(async function (available) {
+          const have = new Set(available), out = [];
+          for (const path of available.reverse()) {
+            const match = /^([^/]+)\/g\/(\d+)\.bin$/.exec(path);
+            if (!match || !have.has(match[1]+'/games.bin')) continue;
+            const p = ps.find(pack => pack.v === match[1]);
+            if (!p) continue;
+            try {
+              const first = Number(match[2])*p.perFile;
+              for (let no = first; no < Math.min(p.library,first+p.perFile); no++) {
+                const g = await gameAt(p,no);
+                if (fits(g)) out.push(g);
+                if (out.length === limit) return {downloaded:out};
+              }
+            } catch (_) { /* another downloaded block can still be used */ }
+          }
+          return {downloaded:out};
+        });
         if (q.fen) return explore(q.fen).then(function (n) { return n ? n.games.map(function (r) { var x = r.split(':'); return [ps.find(function (p) { return p.v === x[0]; }), +x[1]]; }) : []; });
         if (who) return Promise.all(ps.map(function (p) { var s = hash64(who)[0] >>> 22; return cached(files, p.v + 'p' + s, 10, function () { return load(p.v + '/pl/' + s + '.bin', function (b) { return JSON.parse(new TextDecoder().decode(b)); }); }).then(function (x) { return (Object.prototype.hasOwnProperty.call(x, who) ? x[who].slice(1) : []).map(function (no) { return [p, no]; }); }); })).then(function (x) { return [].concat.apply([], x); });
         if (q.sacrifice && !q.opening) return Promise.all(ps.map(function (p) { return meta(p).then(function (m) { return shuffle(m.sacrifices.slice()).slice(0, 600).map(function (no) { return [p, no]; }); }); })).then(function (x) { return [].concat.apply([], x); });
@@ -223,7 +285,7 @@
           m.files.forEach(function (f, i) { if (f[0] > max || f[1] < min) return; var a = i * p.perFile, z = Math.min(a + p.perFile, p.library); ranges.forEach(function (r) { var s = Math.max(a, r[0]), e = Math.min(z, r[1]); if (s < e) list.push([p, i, s, e]); }); });
           return shuffle(list); }); })).then(function (x) { return { blocks: shuffle([].concat.apply([], x)) }; });
       }).then(function (found) {
-        if (!found) return null; var out = [], seen = {};
+        if (!found) return null; if (found.downloaded) return found.downloaded; var out = [], seen = {};
         function add(g) { if (!seen[g.id] && fits(g)) { seen[g.id] = 1; out.push(g); } }
         if (!found.blocks) { found = found.slice(0, 1200); var by = {}; found.forEach(function (x) { var k = x[0].v + '/' + Math.floor(x[1] / x[0].perFile); (by[k] = by[k] || []).push(x); });
           var keys = Object.keys(by); if (q.sacrifice && !who && !q.fen) keys.sort(function (a, b) { return by[b].length - by[a].length; });
@@ -238,8 +300,8 @@
         return cached(evals, 't' + kind + f, 24, function () { return load(m.evals.v + '/t/' + kind + f + '.bin', function (b) { return JSON.parse(new TextDecoder().decode(b)); }); }).then(function (l) { var x = l[no % 1000], s = toScore(unpackMove(x[2]), x[1]); return { fen: x[0] + ' 0 1', move: s.move, cp: s.cp, mate: s.mate, depth: x[3] }; }); });
     }
     function openingLibrary() { return ready().then(function (m) { return m && m.openingLibrary ? cached(evals, 'oplib', 40, function () { return load(m.openingLibrary, function (b) { return JSON.parse(new TextDecoder().decode(b)); }); }) : null; }); }
-    return { explore: explore, findGames: findGames, game: game, directory: directory, exercise: exercise, openingLibrary: openingLibrary, ready: ready, pick: pick, daily: daily, evaluate: evaluate, openings: openings, chunk: function (i) { return ready().then(function (m) { return m && chunk(i); }); } };
+    return { paths: paths, reconnect: function () { failedAt = cloudOff = 0; }, explore: explore, findGames: findGames, game: game, directory: directory, exercise: exercise, openingLibrary: openingLibrary, ready: ready, pick: pick, daily: daily, evaluate: evaluate, openings: openings, chunk: function (i) { return ready().then(function (m) { return m && chunk(i); }); } };
   }
   root.CMCorpus = { create: create, decodeChunk: decodeChunk, findEval: findEval, findEval2: findEval2, findNode: findNode, hash64: hash64, normalizeFen: normalizeFen };
-  if (root.document) { var me = root.document.currentScript; root.CMCorpus.live = create({ base: new URL('corpus/', me ? me.src : root.location.href).href, fetch: root.fetch.bind(root), caches: root.caches }); }
+  if (root.document) { var me = root.document.currentScript; root.CMCorpus.live = create({ base: new URL('corpus/', me ? me.src : root.location.href).href, fetch: root.fetch.bind(root), caches: (function () { try { return root.caches; } catch (_) { return null; } })() }); }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

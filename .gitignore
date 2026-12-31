@@ -72,3 +72,4 @@ chessmaster-global-corpus/
 *.sqlite-wal
 *.sqlite-shm
 *.duckdb.tmp/
+/sw.js
