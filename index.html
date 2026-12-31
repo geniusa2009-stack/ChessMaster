@@ -37,6 +37,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <!-- Supabase Realtime (للمسابقات الحية) --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <!-- مكتبة الألغاز والتقييمات --><script src="corpus-client.js"></script>
+<script defer src="offline.js"></script>
 <style>
   :root{
     --green:#81b64c; --green-deep:#769656; --green-glow:#a3d160;
@@ -704,6 +705,7 @@
 
   <!-- ===== APP ===== -->
   <section id="app">
+    <div id="cmOfflineNote" class="status-sub" role="status" hidden></div>
     <div class="topbar">
       <span id="miniLogo"></span>
       <h1 id="homeLink">Chess<span class="m">Master</span></h1>
@@ -1091,6 +1093,8 @@
       <button class="drawer-item" id="btnCertificates"><span class="di-ic" data-icon="award"></span><span class="di-label" data-i18n="settings.certificates">الشهادات</span></button>
       <button class="drawer-item" id="btnAboutDevs"><span class="di-ic" data-icon="sparkles"></span><span class="di-label" data-i18n="settings.about">عن المطوّرين</span></button>
       <button class="drawer-item danger" id="resetBtn"><span class="di-ic" data-icon="trash"></span><span class="di-label" data-i18n="settings.reset">إعادة تعيين البيانات</span></button>
+      <button class="drawer-item" id="cmPack"><span class="di-ic" aria-hidden="true">↓</span><span class="di-label"></span></button>
+      <div id="cmStorage" class="status-sub" role="status"></div>
       <div class="drawer-sep"></div>
       <div class="drawer-status"><span data-i18n="settings.engine">المحرّك</span>: <b id="engineName">…</b></div>
     </div>
@@ -1118,8 +1122,8 @@ const FILES=['a','b','c','d','e','f','g','h'];
 const PIECE_THEME='https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/{piece}.svg';
 function pieceImg(c,t){ return 'https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/cburnett/'+c+t.toUpperCase()+'.svg'; }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
-function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return (window.__mem||{})[k]||null; } }
-function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(_){ (window.__mem=window.__mem||{})[k]=v; } }
+function lsGet(k){ if(window.__mem&&Object.prototype.hasOwnProperty.call(window.__mem,k))return window.__mem[k]; try{ return localStorage.getItem(k); }catch(_){ return (window.__mem||{})[k]||null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); if(window.__mem) delete window.__mem[k]; }catch(_){ (window.__mem=window.__mem||{})[k]=v; if(document.getElementById('toast')) toast(document.documentElement.lang==='ar'?'مساحة التخزين غير متاحة. التغييرات مؤقتة.':'Storage unavailable. Changes are temporary.'); } }
 function rectIn(sq){ const el=document.querySelector('#board .square-'+sq); if(!el) return null; const r=el.getBoundingClientRect(), w=boardWrap.getBoundingClientRect(); return {x:r.left-w.left-12,y:r.top-w.top-12,size:r.width}; }
 function placeTile(layer,R,cls){ const d=document.createElement('div'); d.className=cls; d.style.left=R.x+'px'; d.style.top=R.y+'px'; d.style.width=R.size+'px'; d.style.height=R.size+'px'; layer.appendChild(d); return d; }
 let toastTimer=null;
@@ -3347,7 +3351,7 @@ function czNext(){
   if(cz.kind==='review'&&!czDue().length) cz.kind='';
   const req=++cz.req; pzLocked=true; pzGame=null; czLabel(translate('cz.loading'));
   czPick().then(p=>{ if(req!==cz.req) return;
-    if(!p){ if(CZ.theme||CZ.opening||CZ.level){ CZ.theme=CZ.opening=CZ.level=''; czSave(); czRefresh(); toast(translate('cz.none')); czNext(); } else czOffline(); return; }
+    if(!p){ if(navigator.onLine&&(CZ.theme||CZ.opening||CZ.level)){ CZ.theme=CZ.opening=CZ.level=''; czSave(); czRefresh(); toast(translate('cz.none')); czNext(); } else czOffline(); return; }
     cz.p=p; cz.failed=cz.hinted=false; if(mode==='puzzle') czShow(p);
   }).catch(()=>{ if(req===cz.req) czOffline(); });
   return true;
@@ -3355,6 +3359,7 @@ function czNext(){
 function czOffline(){ czEndRun(true); cz.kind=''; cz.p=null; if(mode!=='puzzle') return; cz.offline=true; toast(translate('cz.offline')); loadCurrentPuzzle(); czRefresh(); }
 function czPick(){
   const lib=czLib(), m=czMode(), done=id=>pzSolvedSet.has('pz_cz_'+id)||CZ.history.some(h=>h.id===id); cz.weak='';
+  if(m==='pack') return Promise.resolve(window.CMOffline.next(done));
   if(m==='daily') return lib.daily(todayStr());
   if(m==='review') return Promise.resolve(czDue()[0].p);
   if(cz.run){ const at=Math.min(2800,cz.run.kind==='streak'?600+cz.run.score*65:800+cz.run.score*45); return lib.pick({min:at-60,max:at+60,skip:done}); }
@@ -3415,13 +3420,14 @@ function czEndRun(quiet){ const r=cz.run; if(!r) return; clearInterval(r.timer);
 /* entry point for the mode list, the daily card, the openings page and the lessons page */
 function czStart(m){
   czEndRun(true); cz.kind=''; cz.p=null; cz.req++; cz.offline=false;
-  if(m==='daily'&&czLib()){ if(CZ.daily===todayStr()) toast(translate('cz.dailyDone')); else cz.kind='daily'; }
+  if(m==='pack'&&window.CMOffline?.available()) cz.kind='pack';
+  else if(m==='daily'&&czLib()){ if(CZ.daily===todayStr()) toast(translate('cz.dailyDone')); else cz.kind='daily'; }
   else if(m==='review'){ if(czDue().length) cz.kind='review'; else toast(translate('cz.reviewEmpty')); }
   else if(m==='timed3'||m==='timed5'||m==='streak') cz.run={kind:m,ms:m==='streak'?0:(m==='timed3'?180000:300000),score:0,strikes:0,ends:0,timer:0};
   else if(m==='egwin'||m==='egdraw'){ czRefresh(); cxEndgame(m==='egwin'?'w':'d'); return; }
   else if(m==='judge'){ cz.kind='judge'; cx.judge=null; }
   else if(m==='adaptive'||m==='classic'||m==='calc'||m==='endgame') CZ.mode=m;
-  if(m!=='classic'&&CZ.mode==='classic'&&m!=='daily') CZ.mode='adaptive';
+  if(m!=='classic'&&CZ.mode==='classic'&&m!=='daily'&&m!=='pack') CZ.mode='adaptive';
   czSave(); czRefresh(); if(mode!=='puzzle'&&curView!=='puzzles') showView('puzzles'); else loadCurrentPuzzle();
 }
 function czGo(filter){ Object.assign(CZ,{mode:'adaptive',level:'',theme:'',opening:''},filter); czEndRun(true); cz.kind=''; cz.p=null; cz.req++; czSave(); showView('puzzles'); czRefresh(); }
@@ -3431,7 +3437,7 @@ function czRefresh(){
   if(ms){ const o=ms.querySelector('[value=review]'), n=czDue().length; o.textContent=translate('cz.mode.review')+(n?' ('+n+')':''); [['czMode','cz.modeL'],['czLevel','cz.levelL'],['czTheme','cz.themeL'],['czOpening','cz.openingL']].forEach(x=>{ const e=pzg(x[0]); if(e) e.setAttribute('aria-label',translate(x[1])); });
     const own=czMode()==='adaptive'; ['czLevel','czTheme','czOpening'].forEach(id=>{ const e=pzg(id); if(e) e.style.display=own?'':'none'; }); }
   const op=pzg('czOpening'); if(op){ if(CZ.opening&&![...op.options].some(o=>o.value===CZ.opening)) op.add(new Option(CZ.opening.replace(/_/g,' '),CZ.opening)); op.value=CZ.opening; }
-  const tot=pzg('czTotal'); if(tot) tot.textContent=m?m.puzzles.total.toLocaleString('en-US')+' '+translate('cz.source'):'';
+  const tot=pzg('czTotal'); if(tot) tot.textContent=!navigator.onLine?window.CMOffline?.label():m?m.puzzles.total.toLocaleString('en-US')+' '+translate('cz.source'):'';
   const ob=pzg('opPuzzlesBtn'); if(ob) ob.style.display=m?'':'none';
   if(typeof cx!=='undefined') cxRefresh();
   const el=pzg('czHistory'); if(el) el.innerHTML=CZ.history.length?CZ.history.slice(0,10).map(h=>'<div class="hist-item"><span class="res '+(h.ok?'win">✓':'loss">✕')+'</span><span class="meta">≈'+(+h.r)+' Elo</span><span class="meta">'+esc(String(h.d))+'</span></div>').join(''):'<div class="empty">'+translate('cz.historyEmpty')+'</div>';
@@ -3522,7 +3528,7 @@ function cxPuzzleOpening(){ const lib=czLib(); if(!cxIsLib()||!lib) return Promi
 function cxSearch(q){
   const lib=czLib(), el=pzg('cxGames'); if(!lib||!el) return; const req=++cx.search, v=id=>pzg(id).value.trim();
   if(!q){ q={opening:v('cxgOpening'),player:v('cxgPlayer'),result:v('cxgResult'),sacrifice:v('cxgKind')==='sac'}; const r=CX_RATINGS[v('cxgRating')]; if(r){ q.min=r[0]; q.max=r[1]; }
-    if(!r&&!q.player&&!q.opening&&!q.sacrifice){ const e=Math.max(900,Math.min(2400,PZ.elo)); q.min=e-150; q.max=e+250; const rep=CZ.rep.length&&cxFamily(CZ.rep[0].n); if(rep) q.opening=rep; } }
+    if(navigator.onLine&&!r&&!q.player&&!q.opening&&!q.sacrifice){ const e=Math.max(900,Math.min(2400,PZ.elo)); q.min=e-150; q.max=e+250; const rep=CZ.rep.length&&cxFamily(CZ.rep[0].n); if(rep) q.opening=rep; } }
   el.innerHTML='<div class="empty">'+translate('cz.loading')+'</div>'; const box=pzg('cxGamesCard'); if(q.fen&&box) box.scrollIntoView({block:'nearest'});
   lib.findGames(Object.assign({limit:12},q)).then(l=>{ if(!l&&!cz.manifest) throw 0; if(req!==cx.search) return; el.innerHTML=l&&l.length?l.map(g=>'<button class="cx-row hist-item" data-g="'+g.ref+'"><span dir="ltr">'+(g.sacrifice?'🌟 ':'')+esc(g.white)+' ('+g.we+') – '+esc(g.black)+' ('+g.be+')</span><span class="meta" dir="ltr">'+g.result+'</span><span class="meta" dir="ltr">'+esc(g.opening)+'</span></button>').join(''):'<div class="empty">'+cxT('none')+'</div>'; }).catch(()=>{ if(req===cx.search) el.innerHTML='<div class="empty">'+cxT('offline')+'</div>'; });
 }
@@ -3588,6 +3594,7 @@ function cxRefresh(){ const ph=(id,k)=>{ const e=pzg(id); if(e){ e.placeholder=c
   document.querySelectorAll('#czMode option').forEach(o=>{ if(['judge','egwin','egdraw'].includes(o.value)) o.hidden=o.disabled=!(m&&m.evals); });
   if(has){ const s=m.packs.reduce((a,p)=>[a[0]+p.processed-p.rejected,a[1]+p.library],[0,0]); pzg('cxExpTotal').textContent=cxNum(s[0])+' '+cxT('expSource'); pzg('cxGamesTotal').textContent=cxNum(s[1])+' '+cxT('libSource'); }
   const c=pzg('cxCredits'); if(c&&m&&m.credits) c.innerHTML=cxNum(m.openingCount)+' '+cxT('opCount')+' · '+m.credits.map(x=>'<a href="'+esc(x[2])+'" target="_blank" rel="noopener">'+esc(x[0])+'</a> ('+esc(x[1])+')').join(' · ');
+  if(!navigator.onLine) for(const id of ['cxExpTotal','cxGamesTotal']){const e=pzg(id);if(e)e.textContent=window.CMOffline?.label()||'';}
   cxOpList(); cxPlan(); cxJudgeCard(); if(cx.game) cxGameInfo(); }
 function cxLists(){ const lib=czLib(), a=pzg('cxOpNames'), b=pzg('cxPlayers'); if(!lib||!a||a.childElementCount) return; lib.directory().then(ds=>{ if(!ds.length||a.childElementCount) return; const f=new Map(); ds.forEach(d=>d.openings.forEach(o=>{ const k=o[0].split(/[:,]/)[0]; f.set(k,(f.get(k)||0)+o[3]); })); [...f].sort((x,y)=>y[1]-x[1]).slice(0,180).forEach(x=>a.appendChild(new Option(x[0]))); const p=new Set(); ds.forEach(d=>d.players.slice(0,150).forEach(x=>p.add(x[0]))); p.forEach(n=>b.appendChild(new Option(n))); }).catch(()=>{}); }
 (function bindCorpus(){
@@ -3596,7 +3603,8 @@ function cxLists(){ const lib=czLib(), a=pzg('cxOpNames'), b=pzg('cxPlayers'); i
   [['czLevel','level'],['czTheme','theme'],['czOpening','opening']].forEach(x=>on(x[0],e=>{ CZ[x[1]]=e.value; czStart('adaptive'); }));
   on('opPuzzlesBtn',()=>cxIsLib()?cxPuzzleOpening().then(o=>czGo({opening:o})):czGo({opening:CZ_OPENING[OPENINGS_DATABASE[opIdx].id]||''}));
   on('lessonPuzzlesBtn',e=>czGo({level:e.dataset.level}));
-  czRefresh(); window.addEventListener('load',()=>setTimeout(czReady,300)); window.addEventListener('online',czReady);
+  czRefresh(); window.addEventListener('load',()=>setTimeout(czReady,300)); window.addEventListener('offline',czRefresh);
+  window.addEventListener('online',()=>{ czLib()?.reconnect(); czReady().then(()=>{czRefresh();czOpenings();}); });
 })();
 (function bindCx(){
   const on=(id,ev,f)=>{ const e=pzg(id); if(e) e.addEventListener(ev,f); }; let timer=0;

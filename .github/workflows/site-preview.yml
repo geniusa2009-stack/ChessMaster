@@ -7,7 +7,7 @@ on:
   workflow_call:
   push:
     branches: [main]
-    paths: [index.html, corpus-client.js, og-image.png, .github/workflows/site-preview.yml, .github/actions/publish-site/**, .github/rollback-drill]
+    paths: [index.html, offline.js, offline/**, corpus-client.js, og-image.png, .github/workflows/site-preview.yml, .github/actions/publish-site/**, .github/rollback-drill]
 concurrency:
   group: site-preview
   cancel-in-progress: false

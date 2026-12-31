@@ -50,6 +50,15 @@ def inspect(name, now, repair):
         row.update(run=last['html_url'], event=last['event'],
                    scheduledSeen=any(r['event']=='schedule' for r in eligible),
                    result=last['conclusion'] or last['status'])
+        # Replay only infrastructure failures once. Run current main so an
+        # older build cannot republish a superseded interface. A dispatch
+        # never recursively dispatches itself.
+        if (repair and last['event'] == 'schedule'
+                and last['conclusion'] in ('timed_out', 'startup_failure')
+                and last.get('run_attempt') == 1
+                and all(r['status'] == 'completed' for r in runs)):
+            api(base+'/dispatches', '-X', 'POST', '-f', 'ref=main')
+            row['result'] = 'recovery dispatched'
     elif any(r['status'] != 'completed' for r in runs):
         row['result'] = 'busy'
     elif now - expected < timedelta(hours=6):
@@ -79,7 +88,8 @@ def live(now):
     if observed != coverage or observed['puzzles'] != manifest['puzzles']['total']:
         raise ValueError('Coverage does not match the published manifest')
     hashes = {}
-    for name in ('index.html','corpus-client.js','og-image.png'):
+    subprocess.run(['python3','offline/build.py','.'], check=True)
+    for name in ('index.html','corpus-client.js','og-image.png','offline.js','sw.js'):
         body = read('' if name == 'index.html' else name)
         if body != Path(name).read_bytes():
             raise ValueError('Pages differs from main: '+name)

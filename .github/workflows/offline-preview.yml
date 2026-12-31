@@ -1,0 +1,27 @@
+name: Offline preview
+on:
+  push:
+    branches: [fix/offline-reliability]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Check recovery, health and release generation
+        run: |
+          python3 .github/checks/test_deployment.py
+          python3 .github/checks/test_library_health.py
+          python3 corpus-builder/test_parts.py
+          python3 corpus-builder/test_source.py
+          python3 offline/build.py .
+          node --check sw.js
+          node --test offline/cache.test.cjs
+      - name: Exercise isolated Chrome profile with public data
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node offline/test.cjs

@@ -24,7 +24,9 @@ runs:
           case "$t" in corpus-site-*) cat part/*.tar.* | tar -x -C site;; *) cat part/*.tar | tar -x -C site/corpus;; esac
           rm -rf part
         done
-        cp index.html corpus-client.js og-image.png site/
+        cp index.html corpus-client.js offline.js og-image.png site/
+        python3 offline/build.py site
+        node --check site/sw.js
         node corpus-builder/assemble.mjs site/corpus
         python3 corpus-builder/archive.py > site/corpus/archive.json
         jq -c '{statisticsMonths:[.packs[].month],replayable:([.packs[].library]|add),games:([.packs[]|.processed-.rejected]|add),puzzles:.puzzles.total,evaluations:.evals.positions,openings:.openingCount}' site/corpus/manifest.json > site/corpus/coverage.json
