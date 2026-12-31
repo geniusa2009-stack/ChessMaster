@@ -123,12 +123,21 @@ async function run(){
     s.disconnected=false;s.broken=false;s.changes='upgrade';await c.setOffline(false);
     await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
     const until=async check=>{
-      for(let i=0;i<180;i++){if(await p.evaluate(check))return;await p.waitForTimeout(500);}
+      for(let i=0;i<180;i++){if(await p.evaluate(check))return;
+        if(i%20===0)console.log('Transition',await p.evaluate(async()=>[location.pathname,await caches.keys()]));
+        await p.waitForTimeout(500);}
       throw Error('Worker transition timed out: '+check);
     };
     await until(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-    await p.close();p=await c.newPage();await p.goto(s.url,{waitUntil:'domcontentloaded'});await logged();
+    // Observe activation outside /ChessMaster/ so a newly opened, controlled
+    // client cannot keep the old worker alive during its last tab's shutdown.
+    const old=p;
+    p=await c.newPage();
+    await p.goto(new URL('/observer',s.url).href);
+    await old.close();
+
     await until(async()=>{const n=(await caches.keys()).filter(k=>k.startsWith('cm-shell-'));return n.length===1&&n[0].endsWith('upgrade');});
+    await p.goto(s.url,{waitUntil:'domcontentloaded'});await logged();
     assert.ok(await p.evaluate(id=>JSON.parse(localStorage.cm_cz_state).history.some(h=>h.id===id&&h.ok),first.id));
     await c.setOffline(true);s.disconnected=true;
     await p.reload({waitUntil:'domcontentloaded'});await logged();assert.deepEqual(await data(),expected);

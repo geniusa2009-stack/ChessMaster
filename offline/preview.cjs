@@ -9,6 +9,7 @@ module.exports=async function preview(dir){
   const service=http.createServer(async(req,res)=>{
     try{
       if(state.disconnected){res.writeHead(503).end();return;}
+      if(req.url==='/observer'){res.writeHead(200,{'Content-Type':'text/html'}).end('<title>Activation observer</title>');return;}
       let name=new URL(req.url,'http://localhost').pathname.replace(/^\/ChessMaster\//,'')||'index.html';
       if(/^corpus\/(?:[\w-]+\/)*[\w-]+\.(bin|json)$/.test(name)){
         state.hits++;
