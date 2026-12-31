@@ -1,12 +1,6 @@
-# Stockfish engine (self-hosted, pinned — no CDN)
+# Stockfish engine (self-hosted, pinned, no CDN)
 
-The app prefers Stockfish and falls back to the built-in negamax engine if this file
-is missing, so gameplay always works.
+`npm run setup:engine` copies the single-threaded Stockfish 16 build from the pinned `stockfish` package into this
+folder. It runs automatically before `npm run dev` and `npm run build`; the copied files are not committed.
 
-To enable Stockfish, copy the worker from the pinned npm package into this folder:
-
-    npm run setup:engine
-
-which runs: `cp node_modules/stockfish/src/stockfish.js public/engine/stockfish.js`
-
-Pinned via the `stockfish` dependency in package.json (no @master, no CDN).
+If the files are missing, the app falls back to its built-in negamax engine.

@@ -1,0 +1,285 @@
+{
+  "status": "PARTIALLY COMPLETE \u2014 STORAGE OR TECHNICAL WORK REMAINS",
+  "measured_at": "2026-11-24T23:19:41.757817+00:00",
+  "rights_review": "RIGHTS_REVIEW_PENDING",
+  "implementation_parent_commit": "8e1e032530b8390ff6af3b2949d0179ccc8bf24e",
+  "branch": "codex/global-chess-corpus",
+  "raw_acquisition": {
+    "counts": {
+      "complete": 1130,
+      "failed": 95,
+      "blocked_storage": 2
+    },
+    "new_completed_files": 191,
+    "new_completed_bytes": 161795042
+  },
+  "planned_url_job_statuses": {
+    "complete": 1115,
+    "failed": 90,
+    "pending_unattempted": 1374,
+    "blocked_storage": 2
+  },
+  "storage": {
+    "baseline_free_bytes": 1826029568,
+    "final_free_bytes": 1405267968,
+    "corpus_total_bytes": 9928375604,
+    "corpus_moved": false,
+    "known_remaining_download_bytes": 53481991726,
+    "complete_working_space_total_known": false
+  },
+  "r1_puzzles": {
+    "processed": 6193530,
+    "unique": 6163273,
+    "duplicates": 30257,
+    "quarantined": 0,
+    "last_batch": 619
+  },
+  "r1_snapshot_normalization_complete": true,
+  "r2_active_domains": {
+    "brilliancies": 7515,
+    "compositions": 16479,
+    "endgame_studies": 15000,
+    "games": 87817,
+    "openings": 5368,
+    "puzzles": 265111,
+    "statistics": 2090,
+    "training_positions": 46355
+  },
+  "r2_recovered_historical_rejections": 4317,
+  "opening_graph": {
+    "generated_at": "2026-11-24T23:07:56.115450+00:00",
+    "counts": {
+      "graph_nodes": 535650,
+      "graph_paths": 730501,
+      "graph_edges": 730501,
+      "graph_sources": 2054940,
+      "graph_done": 108541
+    },
+    "transposition_groups": 75961,
+    "position_relation_groups": [
+      [
+        "same_game_position",
+        163506,
+        1574761
+      ],
+      [
+        "transposition_group",
+        75961,
+        270817
+      ]
+    ],
+    "processed_this_run": 19,
+    "game_paths_this_run": 19,
+    "blocked_storage": false,
+    "excluded_variant_counts_this_run": {
+      "Chess960": 24,
+      "Crazyhouse": 59,
+      "From Position (Chess960 castling state)": 45
+    },
+    "invalid_lines_skipped_this_run": 0,
+    "seconds": 102.35988374997396,
+    "scope": "All imported named paths plus first 20 plies of each processed standard game. Prefix counts are not named-variation counts.",
+    "rights_review": "RIGHTS_REVIEW_PENDING"
+  },
+  "cross_source_relations": {
+    "generated_at": "2026-11-24T15:53:03.179205+00:00",
+    "run": "81494979e4f5ab0622c9c722b80f46ae459c1f06b61a03bf2a0b3d5c211c785d",
+    "r1_max_id": 6163273,
+    "r1_scanned_through": 6163273,
+    "r1_start_checkpoint": 0,
+    "active_r2_targets": 311466,
+    "relation_counts": [
+      [
+        "equivalent_solution_group",
+        38,
+        42
+      ],
+      [
+        "exact_duplicate_of",
+        580,
+        580
+      ],
+      [
+        "same_position_candidate",
+        1541,
+        2365
+      ],
+      [
+        "similar_position_group",
+        5521,
+        11296
+      ]
+    ],
+    "blocked_storage": false,
+    "seconds": 105.34911224996904,
+    "scope": "Committed normalized R1 plus current active R2 targets; not raw unnormalized records",
+    "similarity_limitations": "Single SimHash prefix and 64-prior-candidate bound are incomplete candidate generation, not exhaustive near-position equivalence",
+    "rights_review": "RIGHTS_REVIEW_PENDING"
+  },
+  "verification": {
+    "objective_proofs_added": 4550,
+    "objective_entities_and_jobs_by_stage": [
+      [
+        "objective",
+        3045,
+        3045
+      ],
+      [
+        "popeye",
+        1480,
+        1480
+      ],
+      [
+        "syzygy",
+        25,
+        38
+      ]
+    ],
+    "unique_solution_proofs_added": 2732,
+    "uniqueness_scope": "Unique first move for the explicitly modeled mate horizon, not full-line uniqueness"
+  },
+  "mate_certificate_replay": {
+    "generated_at": "2026-11-24T15:30:31.348176+00:00",
+    "objective_proof_jobs_replayed": {
+      "objective": 3045,
+      "popeye": 1480
+    },
+    "failures": [],
+    "seconds": 3.588300250004977,
+    "scope": "All stored exhaustive mate certificates and alternatives; uniqueness nonexistence search and source-solution agreement are separate"
+  },
+  "validation": {
+    "tests_passed": 64,
+    "sqlite_integrity": {
+      "consolidated/domains.sqlite": [
+        [
+          "ok"
+        ]
+      ],
+      "consolidated/index.sqlite": [
+        [
+          "ok"
+        ]
+      ],
+      "consolidated/r2.sqlite": [
+        [
+          "ok"
+        ]
+      ],
+      "solver-results/analysis.sqlite": [
+        [
+          "ok"
+        ]
+      ],
+      "solver-results/r2-analysis.sqlite": [
+        [
+          "ok"
+        ]
+      ],
+      "consolidated/cross-source.sqlite": [
+        [
+          "ok"
+        ]
+      ]
+    },
+    "missing_committed_shards": [],
+    "committed_puzzle_shards": 620,
+    "duckdb_accessible": true,
+    "new_raw_checksum_failures": 0
+  },
+  "benchmarks": {
+    "generated_at": "2026-11-24T23:19:36.636697+00:00",
+    "scope": "Warm-cache point queries on the actual local databases; not cold-cache throughput.",
+    "queries": {
+      "duplicate_identity": {
+        "samples": 1000,
+        "median_ms": 0.003209,
+        "p95_ms": 0.0035,
+        "lookups_per_second": 304788.2849136504
+      },
+      "opening_path": {
+        "samples": 1000,
+        "median_ms": 0.2020835,
+        "p95_ms": 0.925542,
+        "lookups_per_second": 3031.0890100535735
+      },
+      "game_retrieval": {
+        "samples": 1000,
+        "median_ms": 0.16081299999999998,
+        "p95_ms": 1.018666,
+        "lookups_per_second": 3071.659339709658
+      },
+      "composition_retrieval": {
+        "samples": 1000,
+        "median_ms": 0.231104,
+        "p95_ms": 1.061459,
+        "lookups_per_second": 2748.7328568300477
+      },
+      "endgame_retrieval": {
+        "samples": 1000,
+        "median_ms": 0.132875,
+        "p95_ms": 0.771666,
+        "lookups_per_second": 4366.257883922633
+      },
+      "position_lookup": {
+        "samples": 1000,
+        "median_ms": 0.1350625,
+        "p95_ms": 0.9105,
+        "lookups_per_second": 3892.1034203493487
+      },
+      "r1_task_hash_lookup": {
+        "samples": 1000,
+        "median_ms": 0.003292,
+        "p95_ms": 0.003542,
+        "lookups_per_second": 295760.24727922754
+      },
+      "r1_position_index_lookup": {
+        "samples": 1000,
+        "median_ms": 0.003292,
+        "p95_ms": 0.003625,
+        "lookups_per_second": 298325.97363156383
+      },
+      "solver_job_lookup": {
+        "samples": 1000,
+        "median_ms": 0.0036455000000000003,
+        "p95_ms": 0.005917,
+        "lookups_per_second": 85925.12141219655
+      },
+      "duckdb_evaluation_sample": {
+        "samples": 20,
+        "median_ms": 8.259854,
+        "p95_ms": 15.190291
+      },
+      "duckdb_fen_filter": {
+        "samples": 10,
+        "median_ms": 7.4899165,
+        "p95_ms": 11.393458
+      }
+    },
+    "storage": {
+      "r2_sqlite_bytes": 3001511936,
+      "historical_entities": 447825,
+      "observed_mixed_db_bytes_per_million_entities": 6702421561.994082,
+      "limitation": "Includes provenance, rejected history, indexes and graph. Not a domain-specific linear capacity guarantee."
+    },
+    "benchmark_process_peak_rss_bytes": 118063104,
+    "rss_platform": "macOS ru_maxrss bytes"
+  },
+  "unfinished": [
+    "Cross-store canonical game reconciliation remains incomplete; source stores overlap.",
+    "Lichess evaluation and monthly games exceed current capacity.",
+    "Unknown-size and failed regional downloads require source-specific retry/probe review.",
+    "Full Chess.com and regional-game imports remain checkpointed, not complete.",
+    "R1/R2 counts overlap; never sum them as global unique records.",
+    "Global educational equivalence remains incomplete; verified alternative first-move groups are scoped to available proof certificates.",
+    "Composition source-solution retrieval, full stipulation soundness and broader Syzygy coverage remain incomplete; directmate model proofs are recorded separately.",
+    "Material-gain, unique-defense, promotion and other tactical objective proof models remain unsupported.",
+    "Complete per-domain scale/storage projections remain unmeasured.",
+    "Graph covers current normalized standard games through 20 plies and full named source paths; remaining game imports and variant-specific graphs are unfinished. Prefixes are not named variations.",
+    "Family/variation/subvariation taxonomy is not fully extracted from source-specific names; original names and metadata remain available.",
+    "4113 eligible composition entities have no completed native job; completed native jobs without a mate proof also remain unproved."
+  ],
+  "production_modified": false,
+  "raw_data_published": false,
+  "count_scope": "R1/R2 counts overlap. Prefix paths are not named variations. Counts of modeled proofs are scoped to source identities, not globally unique educational puzzles."
+}

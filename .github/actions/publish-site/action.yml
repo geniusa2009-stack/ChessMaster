@@ -1,0 +1,42 @@
+# Assembles index.html and the published library parts, checks them with the site's own reader and publishes to GitHub Pages.
+name: Publish the website
+description: Assemble and verify immutable library parts before deploying the original website.
+inputs:
+  tags: { description: "Release tags to use, separated by spaces (empty = newest complete ones)", default: "" }
+  artifact: { description: "Name of the uploaded site", default: github-pages }
+  token: { description: "Token that can read this repository's releases", required: true }
+outputs:
+  tags: { description: "Tags that were used", value: "${{ steps.parts.outputs.tags }}" }
+  url: { description: "Address of the site", value: "${{ steps.pages.outputs.page_url }}" }
+runs:
+  using: composite
+  steps:
+    - id: parts
+      shell: bash
+      env: { GH_TOKEN: "${{ inputs.token }}", TAGS: "${{ inputs.tags }}" }
+      run: |
+        [ -n "$TAGS" ] || TAGS=$(python3 -I corpus-builder/parts.py choose)
+        echo "tags=$TAGS" >> "$GITHUB_OUTPUT"; echo "Library parts: $TAGS"
+        mkdir -p site/corpus
+        for t in $TAGS; do
+          rm -rf part && mkdir part && gh release download "$t" -R "$GITHUB_REPOSITORY" -D part --pattern '*.tar*' --pattern SHA256SUMS
+          (cd part && grep '\.tar' SHA256SUMS | sha256sum -c --quiet)
+          case "$t" in corpus-site-*) cat part/*.tar.* | tar -x -C site;; *) cat part/*.tar | tar -x -C site/corpus;; esac
+          rm -rf part
+        done
+        cp index.html corpus-client.js og-image.png site/
+        node corpus-builder/assemble.mjs site/corpus
+        python3 corpus-builder/archive.py > site/corpus/archive.json
+        jq -c '{statisticsMonths:[.packs[].month],replayable:([.packs[].library]|add),games:([.packs[]|.processed-.rejected]|add),puzzles:.puzzles.total,evaluations:.evals.positions,openings:.openingCount}' site/corpus/manifest.json > site/corpus/coverage.json
+        printf '{"commit":"%s","tags":"%s"}' "$(git rev-parse HEAD)" "$TAGS" > site/corpus/deployed.json
+        npm install --silent --no-save --prefix "$RUNNER_TEMP/chess" chess.js@1.4.0
+        bytes=$(du -sb site | cut -f1)
+        test "$bytes" -lt 960000000
+        jq -nc --argjson bytes "$bytes" --arg tags "$TAGS" '{siteBytes:$bytes,tags:$tags}' | tee -a "$GITHUB_STEP_SUMMARY"
+        CHESS_JS="$RUNNER_TEMP/chess" node corpus-builder/verify.mjs site/corpus
+    - uses: actions/configure-pages@v5
+    - uses: actions/upload-pages-artifact@v3
+      with: { path: site, name: "${{ inputs.artifact }}", retention-days: "1" }
+    - id: pages
+      uses: actions/deploy-pages@v4
+      with: { artifact_name: "${{ inputs.artifact }}" }

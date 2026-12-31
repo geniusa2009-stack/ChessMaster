@@ -24,7 +24,8 @@ test("P-01: perk purchase delegates to the atomic DB function (no RMW deduct)", 
 test("every API route resolves identity server-side (getAuthedProfile), never from the body", () => {
   for (const f of walk(join(root, "app", "api"))) {
     const s = readFileSync(f, "utf8");
-    assert.ok(s.includes("getAuthedProfile"), `route not auth-gated: ${f}`);
+    // Corpus routes go through one wrapper that checks the session before anything else.
+    assert.ok(s.includes("getAuthedProfile") || /return corpusRoute\(req, /.test(s), `route not auth-gated: ${f}`);
     assert.equal(/body\.(userId|user_id|email|role|isAdmin)\b/.test(s), false, `route trusts client identity: ${f}`);
   }
 });
@@ -38,6 +39,11 @@ test("no client component imports secrets, admin client, or server-only data", (
       assert.equal(s.includes(bad), false, `client file ${f} references ${bad}`);
     }
   }
+});
+
+test("the corpus route wrapper checks the session before reading input or creating the admin client", () => {
+  const s = read("lib", "corpus", "http.server.ts"), at = (x: string) => { const i = s.indexOf(x, s.indexOf("export async function corpusRoute")); assert.ok(i > 0, x); return i; };
+  assert.ok(at("await getAuthedProfile()") < at('HttpError(401') && at("HttpError(401") < at("req.text()") && at("HttpError(401") < at("createAdminClient()"));
 });
 
 // ---- no open redirect: auth actions redirect to a fixed internal path ----

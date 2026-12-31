@@ -1,0 +1,73 @@
+# Publishes the original website (root index.html) with the library as a free GitHub Pages site.
+# The library parts come from this repository's releases, so nothing depends on anyone's computer.
+# After publishing, the live address is tested; if that fails the version that was online before is put back.
+name: Website preview
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+    paths: [index.html, corpus-client.js, og-image.png, .github/workflows/site-preview.yml, .github/actions/publish-site/**, .github/rollback-drill]
+concurrency:
+  group: site-preview
+  cancel-in-progress: false
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: { name: github-pages, url: "${{ steps.site.outputs.url }}" }
+    outputs:
+      tags: ${{ steps.site.outputs.tags }}
+      before: ${{ steps.before.outputs.before }}
+      url: ${{ steps.site.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: before
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url); b=$(curl -fsS --retry 3 "${url%/}/corpus/deployed.json?previous=$GITHUB_RUN_ID")
+          jq -e '(.commit|test("^[a-f0-9]{40}$")) and (.tags|test("^corpus-[a-zA-Z0-9 -]+$"))' <<< "$b"
+          echo "before=$(jq -c . <<< "$b")" >> "$GITHUB_OUTPUT"
+      - id: site
+        uses: ./.github/actions/publish-site
+        with: { token: "${{ github.token }}" }
+  smoke:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the live address
+        env: { URL: "${{ needs.publish.outputs.url }}", TAGS: "${{ needs.publish.outputs.tags }}" }
+        run: |
+          set -o pipefail
+          python3 .github/checks/deployment.py "$URL" "$GITHUB_SHA" "$TAGS" | tee -a "$GITHUB_STEP_SUMMARY"
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/chess" chess.js@1.4.0
+          CHESS_JS="$RUNNER_TEMP/chess" node corpus-builder/verify.mjs "${URL%/}/corpus/"
+          if [ "$(cat .github/rollback-drill 2>/dev/null)" = "fail" ]; then echo "::error::Rollback drill: this version is rejected on purpose"; exit 1; fi
+  rollback:
+    needs: [publish, smoke]
+    if: ${{ failure() && needs.publish.result == 'success' && needs.publish.outputs.before != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: { name: github-pages, url: "${{ steps.site.outputs.url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .github/checks/deployment.py "$RUNNER_TEMP/verify-restored.py"
+      - uses: actions/checkout@v4
+        with: { ref: "${{ fromJSON(needs.publish.outputs.before).commit }}" }
+      - id: site
+        uses: ./.github/actions/publish-site
+        with: { token: "${{ github.token }}", tags: "${{ fromJSON(needs.publish.outputs.before).tags }}", artifact: github-pages-previous }
+      - name: Confirm restored version at the public URL
+        env:
+          URL: ${{ steps.site.outputs.url }}
+          PREVIOUS: ${{ needs.publish.outputs.before }}
+        shell: bash
+        run: |
+          python3 "$RUNNER_TEMP/verify-restored.py" "$URL" "$(jq -r .commit <<< "$PREVIOUS")" "$(jq -r .tags <<< "$PREVIOUS")" | tee -a "$GITHUB_STEP_SUMMARY"

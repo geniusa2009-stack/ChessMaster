@@ -1,13 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env";
+import { contentSecurityPolicy } from "@/lib/csp";
 
 // Refreshes the Supabase session cookie and guards protected routes at the edge.
 // NOTE: this is defense-in-depth for UX; every API/DB op ALSO checks auth server-side.
 const PROTECTED = ["/admin", "/play", "/profile", "/certificates"];
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const csp = contentSecurityPolicy(btoa(crypto.randomUUID()), publicEnv.supabaseUrl);
+  const headers = new Headers(request.headers);
+  headers.set("Content-Security-Policy", csp); // Next.js reads the nonce from here and puts it on its own scripts
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", csp);
 
   const supabase = createServerClient(publicEnv.supabaseUrl, publicEnv.supabaseAnonKey, {
     cookies: {

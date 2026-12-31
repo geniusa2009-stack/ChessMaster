@@ -1,0 +1,75 @@
+# Builds the evaluation, game and opening-statistics files in GitHub's cloud and republishes the website.
+# No secrets and no private repository access: the archived files are public CC0 downloads, recognised by the archive's SHA-256.
+# Finished parts are releases, so a later run (or a run after a failure) only does what is missing.
+name: Library cloud update
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 3" # weekly; ends within a minute when Lichess has published nothing new
+  push:
+    branches: [claude/corpus-integration, main]
+    paths: [corpus-builder/**, .github/workflows/corpus-cloud.yml]
+concurrency:
+  group: corpus-updates
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    if: github.event.repository.private == false
+    permissions: { contents: read }
+    runs-on: ubuntu-latest
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd corpus-builder && python3 test_parts.py && python3 test_source.py && cargo test --release --locked
+      - id: plan
+        shell: bash
+        run: python3 -I corpus-builder/parts.py plan | tee plan.json >> "$GITHUB_STEP_SUMMARY"; echo "plan=$(cat plan.json)" >> "$GITHUB_OUTPUT"
+  games:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).months[0] != null
+    permissions: { contents: write }
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.plan).months }}
+    uses: ./.github/workflows/corpus-source.yml
+    with: { part: "${{ toJSON(matrix.part) }}", games: true }
+  evaluation-file:
+    permissions: { contents: write }
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).build_evals
+    uses: ./.github/workflows/corpus-source.yml
+    with: { part: "${{ toJSON(fromJSON(needs.plan.outputs.plan).evals) }}", games: false }
+  evaluations:
+    permissions: { contents: write }
+    needs: [plan, games, evaluation-file]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.evaluation-file.result == 'success' && (needs.games.result == 'success' || needs.games.result == 'skipped') && fromJSON(needs.plan.outputs.plan).build_evals }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      PART: ${{ toJSON(fromJSON(needs.plan.outputs.plan).evals) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read and check every evaluation
+        run: |
+          set -o pipefail; set -a; . corpus-builder/limits.env; set +a
+          (cd corpus-builder && cargo build --release); mkdir keys; i=0
+          for t in $(jq -r '.keys[]' <<< "$PART"); do i=$((i+1)); mkdir k$i; gh release download "$t" -R "$GITHUB_REPOSITORY" -D k$i --pattern '*.keys.zst' --pattern SHA256SUMS; (cd k$i && grep keys SHA256SUMS | sha256sum -c && zstd -dq --rm *.zst); for n in explorer library; do mv k$i/$n.keys keys/$n.keys.$i; done; done
+          s=$(jq -r .sha256 <<< "$PART"); [[ "$s" =~ ^[0-9a-f]{64}$ ]] || exit 1; export EXPECT_SHA256=$s
+          v=$(jq -r .v <<< "$PART"); echo "v=$v" >> "$GITHUB_ENV"; free -g
+          python3 -I corpus-builder/source.py cat "$(jq -r .key <<< "$PART")" "$(jq -r .size <<< "$PART")" | corpus-builder/target/release/corpus-builder evals keys "$RUNNER_TEMP/$v"
+          du -sh "$RUNNER_TEMP/$v"/*
+      - run: bash corpus-builder/publish-part.sh "$(jq -r .tag <<< "$PART")" "$RUNNER_TEMP/$v" "Position evaluations $v"
+      - run: python3 -I corpus-builder/source.py drop "$(jq -r .key <<< "$PART")"
+  publish:
+    permissions: { contents: read, pages: write, id-token: write }
+    needs: [plan, games, evaluations]
+    if: ${{ !cancelled() && !failure() && needs.plan.result == 'success' && (needs.games.result == 'success' || needs.evaluations.result == 'success' || fromJSON(needs.plan.outputs.plan).publish) }}
+    uses: ./.github/workflows/site-preview.yml

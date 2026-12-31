@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-12-25T23:42:27.318499+00:00",
+  "tests": {
+    "publication": 16,
+    "transfer_safety": 3,
+    "corpus_with_private_and_loopback_fixtures": 64,
+    "passed": 83,
+    "failed": 0,
+    "skipped": 0
+  },
+  "catalog_links": {
+    "releases": 26,
+    "assets": 1281,
+    "missing_or_changed": 0
+  },
+  "functional": {
+    "puzzles-lichess-r1/000000.jsonl.gz": {
+      "file": "000000.jsonl.gz",
+      "records": 10000,
+      "sha256": "a370dfc9c7567aa566e7cc4f9918ca8aee4f6360bb4155d421266f4a77cf2366",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "legal_solutions": 200,
+      "filter_matches": 1510,
+      "duplicate_flags": 0
+    },
+    "puzzles-lichess-r1/000619.jsonl.gz": {
+      "file": "000619.jsonl.gz",
+      "records": 3530,
+      "sha256": "457472abf3201b5b5334bdc86ab41a7dbf9ac5a42cb0e8477dde1d75606067a3",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "legal_solutions": 200,
+      "filter_matches": 5,
+      "duplicate_flags": 27
+    },
+    "puzzles-chesscom-r2/r2-entities-puzzles-00010.jsonl.gz": {
+      "file": "r2-entities-puzzles-00010.jsonl.gz",
+      "records": 15111,
+      "sha256": "62f2cc4b911777dd114a93b0f75abeb3aa9d7c59419d4c9981900c0c5fd765e1",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "legal_solutions": 138,
+      "no_solution_in_source": 62
+    },
+    "openings-r1/r1-records-openings-00000.jsonl.gz": {
+      "file": "r1-records-openings-00000.jsonl.gz",
+      "records": 5368,
+      "sha256": "073e1803e59797c227a91745838dcab99f97f24f92a42f32974b5d251c40af08",
+      "idempotent": true,
+      "sampled": 200,
+      "implicit_standard_start": 200,
+      "valid_fen": 200,
+      "replayed_lines": 200
+    },
+    "openings-r2/r2-entities-openings-00000.jsonl.gz": {
+      "file": "r2-entities-openings-00000.jsonl.gz",
+      "records": 5368,
+      "sha256": "14893b053a0a5f5fdf11425f762b463d85494d6d7d2d224437e08032399065f9",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "replayed_lines": 200
+    },
+    "games-r1/r1-records-games-00000.jsonl.gz": {
+      "file": "r1-records-games-00000.jsonl.gz",
+      "records": 10116,
+      "sha256": "f19c21601162ca26697294c4ffd117d6309d5e3a2945bc41025dc39296bd7b1b",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "parsed_pgn": 200
+    },
+    "games-r2/r2-entities-games-00003.jsonl.gz": {
+      "file": "r2-entities-games-00003.jsonl.gz",
+      "records": 12817,
+      "sha256": "f6e3573251e984a19d7c55c30192bdbc5cbe7afea886945013b235e4d173b49e",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "parsed_pgn": 200
+    },
+    "evaluations-r2/evaluations-00003.jsonl.gz": {
+      "file": "evaluations-00003.jsonl.gz",
+      "records": 25000,
+      "sha256": "622e7142b7626182a935b3dc3c814d047b6c03430f9a96d0e54d0bb30f420012",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "numeric_scores": 200
+    },
+    "training-positions-r1/r1-records-training_positions-00007.jsonl.gz": {
+      "file": "r1-records-training_positions-00007.jsonl.gz",
+      "records": 7955,
+      "sha256": "c005f3972d71d13caa857696f40ffb796f8cfa0f445d2976cba5acf109f3c31d",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "legal_solutions": 194
+    },
+    "training-positions-r2/r2-entities-training_positions-00001.jsonl.gz": {
+      "file": "r2-entities-training_positions-00001.jsonl.gz",
+      "records": 21355,
+      "sha256": "3458abc2d8e051df364ef7e9d290346123002456681109038ce125dabe638232",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "legal_solutions": 154
+    },
+    "endgame-studies-r1/r1-records-endgame_studies-00000.jsonl.gz": {
+      "file": "r1-records-endgame_studies-00000.jsonl.gz",
+      "records": 15000,
+      "sha256": "4174398798501f37a96819a9bd1ed016c1aac9f471546fc21fa39c5c8f4696bc",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "no_solution_in_source": 200
+    },
+    "endgame-studies-r2/r2-entities-endgame_studies-00000.jsonl.gz": {
+      "file": "r2-entities-endgame_studies-00000.jsonl.gz",
+      "records": 15000,
+      "sha256": "b81b81fca817a3860a4985c9696e514f16dc4c486a89d249c54889335432c3a4",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "no_solution_in_source": 200
+    },
+    "compositions-r1/r1-records-compositions-00000.jsonl.gz": {
+      "file": "r1-records-compositions-00000.jsonl.gz",
+      "records": 16479,
+      "sha256": "9effefbcda9cabad9e053b726ed56dbf5b3994a370880226cacf02c8ffccb68b",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "no_solution_in_source": 200
+    },
+    "compositions-r2/r2-entities-compositions-00000.jsonl.gz": {
+      "file": "r2-entities-compositions-00000.jsonl.gz",
+      "records": 16479,
+      "sha256": "82368aad198a22a98820b56e3e5cb19f43d8c8620222d386ef49c752d4fa0faa",
+      "idempotent": true,
+      "sampled": 200,
+      "valid_fen": 200,
+      "no_solution_in_source": 200
+    },
+    "r2_reconstruction": {
+      "assets": 235,
+      "tables": 13,
+      "rows": 5567359
+    }
+  },
+  "notes": [
+    "Functional checks sample the first 200 records of one asset per dataset release (first and last Lichess puzzle shard).",
+    "Endgame-study and composition samples carry no solution lines in the source; only positions were validated.",
+    "R2 reconstruction result is reused from the earlier full run after matching all 235 asset digests against the catalog."
+  ]
+}

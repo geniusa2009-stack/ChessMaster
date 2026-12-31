@@ -1,0 +1,75 @@
+# Copies one large public file into a temporary draft release, piece by piece, over up to three jobs. For games it then builds the library part.
+# Every piece already saved is kept, so a stopped or failed run continues where it was.
+name: Library source
+on:
+  workflow_call:
+    inputs:
+      part: { type: string, required: true }
+      games: { type: boolean, required: true }
+concurrency:
+  group: source-${{ fromJSON(inputs.part).key }}
+  cancel-in-progress: false
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  URL: ${{ fromJSON(inputs.part).url }}
+  SIZE: ${{ fromJSON(inputs.part).size }}
+  ETAG: ${{ fromJSON(inputs.part).etag }}
+  KEY: ${{ fromJSON(inputs.part).key }}
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs: { done: "${{ steps.s.outputs.done }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require an official digest
+        env: { SHA: "${{ fromJSON(inputs.part).sha256 }}" }
+        run: '[[ "$SHA" =~ ^[0-9a-f]{64}$ ]]'
+      - if: inputs.games
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y aria2 > /dev/null && echo TORRENT=1 >> "$GITHUB_ENV"
+      - id: s
+        run: python3 -I corpus-builder/source.py fetch "$URL" "$SIZE" "$ETAG" "$KEY" 325
+  second:
+    needs: first
+    if: needs.first.outputs.done != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs: { done: "${{ steps.s.outputs.done }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: python3 -I corpus-builder/source.py fetch "$URL" "$SIZE" "$ETAG" "$KEY" 325
+  third:
+    needs: second
+    if: needs.second.outputs.done != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs: { done: "${{ steps.s.outputs.done }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: python3 -I corpus-builder/source.py fetch "$URL" "$SIZE" "$ETAG" "$KEY" 325
+  build:
+    needs: [first, second, third]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env: { DONE: "${{ needs.first.outputs.done == 'true' || needs.second.outputs.done == 'true' || needs.third.outputs.done == 'true' }}" }
+    steps:
+      - run: '[ "$DONE" = true ] || { echo "::error::Not everything has arrived yet; the next run continues with the missing pieces"; exit 1; }'
+      - uses: actions/checkout@v4
+      - name: Read and check every game
+        if: inputs.games
+        env: { EXPECT_SHA256: "${{ fromJSON(inputs.part).sha256 }}", MONTH: "${{ fromJSON(inputs.part).month }}" }
+        run: |
+          set -o pipefail; set -a; . corpus-builder/limits.env; set +a
+          (cd corpus-builder && cargo build --release); free -g; df -h /; mkdir -p "$RUNNER_TEMP/work"
+          v="g$(echo "$MONTH" | cut -c3-4,6-7)-${EXPECT_SHA256:0:8}"; echo "v=$v" >> "$GITHUB_ENV"
+          python3 -I corpus-builder/source.py cat "$KEY" "$SIZE" | corpus-builder/target/release/corpus-builder games "$RUNNER_TEMP/work" "$RUNNER_TEMP/$v"
+          du -sh "$RUNNER_TEMP/$v"/*; zstd -T0 -10 "$RUNNER_TEMP/work/explorer.keys" "$RUNNER_TEMP/work/library.keys"
+      - if: inputs.games
+        run: |
+          bash corpus-builder/publish-part.sh "${{ fromJSON(inputs.part).tag }}" "$RUNNER_TEMP/$v" "Games and opening statistics ${{ fromJSON(inputs.part).month }}" "$RUNNER_TEMP/work/explorer.keys.zst" "$RUNNER_TEMP/work/library.keys.zst"
+          python3 -I corpus-builder/source.py drop "$KEY"

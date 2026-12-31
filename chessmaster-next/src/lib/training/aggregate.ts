@@ -1,4 +1,5 @@
 import "server-only";
+import { REF_BASE } from "@/features/corpus/lib/puzzleCodec";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { domainsForEvent, DOMAINS, type Domain } from "@/features/training/lib/domains";
 import { computeDomainSkill, type AttemptEvent, type DomainSkill, type Difficulty } from "@/features/training/lib/skill";
@@ -37,6 +38,7 @@ export async function buildTrainingAggregate(admin: SupabaseClient, userId: stri
 
   const { data: due } = await admin
     .from("review_state").select("item_id").eq("user_id", userId).eq("item_kind", "puzzle")
+    .lt("item_id", REF_BASE) // corpus puzzles have their own review queue (/puzzles?tab=review)
     .lte("due_at", new Date(now).toISOString()).limit(200);
   const dueReviewIds = (due ?? []).map((r) => r.item_id);
 
