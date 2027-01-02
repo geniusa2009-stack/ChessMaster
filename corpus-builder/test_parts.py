@@ -57,6 +57,29 @@ class Planning(unittest.TestCase):
             self.assertTrue(p.plan()['publish'])
             head.assert_not_called()
 
+    def choose(self, have, live):
+        ms = [dict(tag='corpus-games-'+x) for x in ('10','11','12')]
+        with patch.object(p,'releases',return_value=have), patch.object(p,'months',return_value=ms), \
+                patch.object(p,'evals',return_value=dict(tag='corpus-evals-new')), \
+                patch.object(p,'deployed',return_value=live) as ask, patch('sys.stderr'):
+            return p.choose(), ask.called
+
+    def test_choose_complete(self):
+        new = ['corpus-games-10','corpus-games-11','corpus-games-12','corpus-evals-new']
+        self.assertEqual(self.choose(['corpus-site-2','corpus-site-1']+new,[]),(['corpus-site-2']+new,False))
+
+    def test_choose_while_building(self):
+        live = ['corpus-games-10','corpus-games-11','corpus-evals-old']
+        have = ['corpus-site-2','corpus-site-1']+live
+        for built in ([],['corpus-games-12'],['corpus-evals-new']):
+            self.assertEqual(self.choose(have+built,['corpus-site-1']+live),(['corpus-site-2']+live,True))
+
+    def test_choose_never_mixes(self):
+        live = ['corpus-games-10','corpus-games-11','corpus-evals-old']
+        have = ['corpus-site-1']+live
+        for bad in ([],live[:2],live[2:],live+['corpus-evals-new'],live+['other'],live+['corpus-games-09']):
+            with self.assertRaises(ValueError): self.choose(have,['corpus-site-1']+bad)
+
     def test_puzzle_noop(self):
         with patch.object(p,'snapshot',return_value={'sha256':'a'*64}),patch.object(p,'releases',return_value=[]) as have:
             first=p.puzzles([])

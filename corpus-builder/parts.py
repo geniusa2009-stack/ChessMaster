@@ -93,11 +93,19 @@ def puzzles(live=None):
 def choose():
     if CFG['pin']: return CFG['pin']
     have = releases()
+    site = next(t for t in have if t.startswith('corpus-site-'))
     # Never pair an incomplete month with an unrelated evaluation index.
     active = months()[-3:]
     tags = [m['tag'] for m in active]+[evals(active)['tag']]
-    if not set(tags).issubset(have): raise ValueError('Incomplete release set')
-    return [next(t for t in have if t.startswith('corpus-site-'))]+tags
+    if set(tags).issubset(have): return [site]+tags
+    # A newer month or evaluation file is still being built: keep the set that is online, which was verified together.
+    live = [t for t in deployed() if not t.startswith('corpus-site-')]
+    games = [t for t in live if t.startswith('corpus-games-')]
+    index = [t for t in live if t.startswith('corpus-evals-')]
+    if not games or len(index) != 1 or len(live) != len(games)+1 or not set(live).issubset(have):
+        raise ValueError('Incomplete release set')
+    print('::notice::Still being built: '+' '.join(t for t in tags if t not in have)+'. Keeping the library that is online.', file=sys.stderr)
+    return [site]+live
 
 
 if __name__ == '__main__':
